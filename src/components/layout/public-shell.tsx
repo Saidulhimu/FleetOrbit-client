@@ -83,14 +83,14 @@ export function PublicHeader() {
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
               >
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-signal-orange font-mono text-xs font-bold text-white ring-2 ring-orbit-accent/40">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-electric-blue font-mono text-xs font-bold text-white ring-2 ring-emerald-live/50">
                   {getInitials(user.name)}
                 </span>
                 <span className="text-left leading-tight">
                   <span className="block max-w-[120px] truncate text-xs font-semibold text-white">
                     {user.name}
                   </span>
-                  <span className="block font-mono text-[10px] text-teal-300">
+                  <span className="block font-mono text-[10px] text-emerald-live">
                     {ROLE_LABELS[user.role]}
                   </span>
                 </span>
@@ -111,7 +111,7 @@ export function PublicHeader() {
                     onClick={() => setProfileOpen(false)}
                     className="mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-100"
                   >
-                    <LayoutDashboard className="h-4 w-4 text-signal-orange" />
+                    <LayoutDashboard className="h-4 w-4 text-electric-blue" />
                     Go to Dashboard
                   </Link>
                   <Link
@@ -143,7 +143,7 @@ export function PublicHeader() {
               </Link>
               <Link
                 href="/register"
-                className="rounded-md bg-signal-orange px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-signal-orange-hover"
+                className="rounded-md bg-electric-blue px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-electric-blue-hover"
               >
                 Book Shipment
               </Link>
@@ -192,7 +192,7 @@ export function PublicHeader() {
                 <Link
                   href={getRoleHomePath(user.role)}
                   onClick={() => setMenuOpen(false)}
-                  className="block rounded-md bg-signal-orange px-4 py-2 text-center text-sm font-semibold text-white"
+                  className="block rounded-md bg-electric-blue px-4 py-2 text-center text-sm font-semibold text-white"
                 >
                   Open Dashboard
                 </Link>
@@ -216,7 +216,7 @@ export function PublicHeader() {
                 <Link
                   href="/register"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-md bg-signal-orange px-4 py-2 text-center text-sm font-semibold text-white"
+                  className="rounded-md bg-electric-blue px-4 py-2 text-center text-sm font-semibold text-white"
                 >
                   Book Now
                 </Link>
@@ -275,7 +275,7 @@ export function PublicFooter() {
             <li className="font-mono text-xs">dispatch@fleetorbit.local</li>
             <li className="font-mono text-xs">support@fleetorbit.local</li>
             <li className="pt-1">
-              <Link href="/login" className="font-medium text-orbit-accent hover:underline">
+              <Link href="/login" className="font-medium text-emerald-live hover:underline">
                 Staff &amp; Customer Sign In →
               </Link>
             </li>

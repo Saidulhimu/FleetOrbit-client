@@ -56,7 +56,7 @@ export default function PricingPage() {
       <main>
         <section className="bg-orbit-navy py-16 text-white">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-orbit-accent">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-live">
               Transparent BDT Pricing
             </p>
             <h1 className="mt-2 font-display text-4xl font-bold">
@@ -178,7 +178,7 @@ export default function PricingPage() {
                     <p className="font-mono text-xs uppercase tracking-wider text-slate-300">
                       Estimated Total ({stdRate?.name})
                     </p>
-                    <p className="font-mono text-3xl font-bold text-orbit-accent">
+                    <p className="font-mono text-3xl font-bold text-emerald-live">
                       {formatBdtFromPaisa(estimatePaisa.total)}
                     </p>
                     <div className="space-y-1 border-t border-white/15 pt-3 font-mono text-xs text-slate-300">
@@ -192,7 +192,7 @@ export default function PricingPage() {
                     </div>
                     <Link
                       href="/register"
-                      className="mt-2 inline-flex items-center gap-2 rounded-md bg-signal-orange px-4 py-2 text-xs font-semibold text-white hover:bg-signal-orange-hover"
+                      className="mt-2 inline-flex items-center gap-2 rounded-md bg-electric-blue px-4 py-2 text-xs font-semibold text-white hover:bg-electric-blue-hover"
                     >
                       Get Official Server Quote
                       <ArrowRight className="h-3.5 w-3.5" />

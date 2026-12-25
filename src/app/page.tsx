@@ -130,7 +130,7 @@ export default function LandingPage() {
         {/* How It Works */}
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
           <div className="max-w-2xl">
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-signal-orange">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-electric-blue">
               End-to-End Lifecycle
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-orbit-navy">
@@ -166,7 +166,7 @@ export default function LandingPage() {
         <section className="border-y border-border-subtle bg-slate-100/70 py-20">
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-5">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-signal-orange">
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-electric-blue">
                 Signature Control-Room Widget
               </p>
               <h2 className="font-display text-3xl font-bold tracking-tight text-orbit-navy">
@@ -198,7 +198,7 @@ export default function LandingPage() {
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-signal-orange">
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-electric-blue">
                 Role-Based Architecture
               </p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-orbit-navy">
@@ -207,7 +207,7 @@ export default function LandingPage() {
             </div>
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-signal-orange hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-electric-blue hover:underline"
             >
               Sign in to explore
               <ArrowRight className="h-4 w-4" />
@@ -237,7 +237,7 @@ export default function LandingPage() {
         <section className="border-y border-border-subtle bg-surface py-20">
           <div className="mx-auto max-w-5xl px-4 sm:px-6">
             <div className="text-center">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-signal-orange">
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-electric-blue">
                 Operational Impact
               </p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-orbit-navy">
@@ -299,7 +299,7 @@ export default function LandingPage() {
               <div className="flex flex-wrap gap-3 lg:justify-end">
                 <Link
                   href="/register"
-                  className="inline-flex items-center gap-2 rounded-md bg-signal-orange px-6 py-3 text-sm font-semibold text-white hover:bg-signal-orange-hover"
+                  className="inline-flex items-center gap-2 rounded-md bg-electric-blue px-6 py-3 text-sm font-semibold text-white hover:bg-electric-blue-hover"
                 >
                   Create Customer Account
                   <ArrowRight className="h-4 w-4" />
@@ -318,7 +318,7 @@ export default function LandingPage() {
         {/* FAQ */}
         <section className="mx-auto max-w-4xl px-4 pb-20 sm:px-6">
           <div className="mb-8 text-center">
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-signal-orange">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-electric-blue">
               Frequently Asked Questions
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold text-orbit-navy">
@@ -349,7 +349,7 @@ export default function LandingPage() {
               </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-md bg-signal-orange px-5 py-2.5 text-sm font-semibold text-white hover:bg-signal-orange-hover"
+                className="inline-flex items-center gap-2 rounded-md bg-electric-blue px-5 py-2.5 text-sm font-semibold text-white hover:bg-electric-blue-hover"
               >
                 Book Now
                 <ArrowRight className="h-4 w-4" />

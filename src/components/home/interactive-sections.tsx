@@ -72,7 +72,7 @@ export function OrbitRingPreview() {
               step={50}
               value={weightKg}
               onChange={(e) => setWeightKg(Number(e.target.value))}
-              className="w-full accent-signal-orange"
+              className="w-full accent-electric-blue"
             />
           </div>
 

@@ -28,7 +28,7 @@ export default function CustomerDashboardPage() {
         title="Customer Dashboard"
         description="Track your consignments, manage bookings, and view verified e-POD receipts."
         actions={
-          <Link href="/customer/book-shipment" className="rounded-md bg-signal-orange px-4 py-2 text-sm font-medium text-white hover:bg-signal-orange-hover">
+          <Link href="/customer/book-shipment" className="rounded-md bg-electric-blue px-4 py-2 text-sm font-medium text-white hover:bg-electric-blue-hover">
             Book Shipment
           </Link>
         }

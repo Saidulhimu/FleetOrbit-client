@@ -1,20 +1,30 @@
 @import "tailwindcss";
 
-/* Fleet Orbit Design Tokens — Control Room, Not Admin Template */
+/* Fleet Orbit Balanced Enterprise Design Tokens
+ * - Navy (#0B1B33): Reliability, headers, sidebar, authority
+ * - Electric Blue (#2563EB): Primary CTAs, technology-driven focus
+ * - Emerald Green (#10B981 / #059669): Success, live activity, healthy capacity
+ * - Signal Orange (#EA580C / #C2410C): Urgent actions, warnings, alerts
+ */
 @theme inline {
   --color-orbit-navy: #0b1b33;
-  --color-signal-orange: #c2410c;
-  --color-signal-orange-hover: #9a3412;
-  --color-orbit-accent: #f2600c;
+  --color-orbit-navy-soft: #112645;
+  --color-electric-blue: #2563eb;
+  --color-electric-blue-hover: #1d4ed8;
+  --color-emerald-live: #10b981;
+  --color-emerald-text: #047857;
+  --color-signal-orange: #ea580c;
+  --color-signal-orange-hover: #c2410c;
+  --color-orbit-accent: #10b981;
   --color-canvas: #f6f8fb;
   --color-surface: #ffffff;
-  --color-ink: #101828;
-  --color-muted: #475467;
+  --color-ink: #0f172a;
+  --color-muted: #475569;
   --color-border-subtle: #e2e8f0;
-  --color-status-success: #15803d;
+  --color-status-success: #047857;
   --color-status-warning: #b45309;
   --color-status-danger: #b91c1c;
-  --color-status-info: #0f766e;
+  --color-status-info: #1d4ed8;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;

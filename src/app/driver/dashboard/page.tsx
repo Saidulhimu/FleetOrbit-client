@@ -61,7 +61,7 @@ export default function DriverDashboardPage() {
           ) : (
             <Link
               href="/driver/active-trip"
-              className="flex h-12 w-full items-center justify-center rounded-md bg-signal-orange text-base font-semibold text-white hover:bg-signal-orange-hover"
+              className="flex h-12 w-full items-center justify-center rounded-md bg-electric-blue text-base font-semibold text-white hover:bg-electric-blue-hover"
             >
               Open Active Trip
             </Link>

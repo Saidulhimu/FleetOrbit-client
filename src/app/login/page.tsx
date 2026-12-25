@@ -82,7 +82,7 @@ function LoginForm() {
         </div>
 
         <div className="relative z-10 max-w-md space-y-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs text-orbit-accent backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs text-emerald-live backdrop-blur-sm">
             <ShieldCheck className="h-3.5 w-3.5" />
             5-Role RBAC Control Room
           </span>
@@ -189,7 +189,7 @@ function LoginForm() {
               <Link href="/forgot-password" className="hover:text-ink hover:underline">
                 Forgot password?
               </Link>
-              <Link href="/register" className="font-semibold text-signal-orange hover:underline">
+              <Link href="/register" className="font-semibold text-electric-blue hover:underline">
                 Create customer account
               </Link>
             </div>
@@ -219,7 +219,7 @@ function LoginForm() {
                         setEmail(acc.email);
                         setPassword('FleetOrbit#2026');
                       }}
-                      className="rounded-md border border-border-subtle bg-canvas px-2.5 py-1.5 text-left text-xs hover:border-signal-orange hover:bg-orange-50"
+                      className="rounded-md border border-border-subtle bg-canvas px-2.5 py-1.5 text-left text-xs hover:border-electric-blue hover:bg-blue-50"
                     >
                       <span className="block font-semibold text-orbit-navy">{acc.role}</span>
                       <span className="block truncate font-mono text-[10px] text-muted">{acc.email}</span>

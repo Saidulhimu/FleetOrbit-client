@@ -23,7 +23,7 @@ export default function TrackLookupPage() {
       <main>
         <section className="bg-orbit-navy py-16 text-white">
           <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-orbit-accent">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-live">
               Privacy-Safe Public Tracking
             </p>
             <h1 className="mt-2 font-display text-4xl font-bold">Track your shipment</h1>

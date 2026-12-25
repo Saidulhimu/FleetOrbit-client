@@ -58,7 +58,7 @@ export default function RegisterPage() {
         </div>
 
         <div className="relative z-10 max-w-md space-y-5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs text-orbit-accent backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs text-emerald-live backdrop-blur-sm">
             <ShieldCheck className="h-3.5 w-3.5" />
             Customer Self-Registration
           </span>
@@ -152,7 +152,7 @@ export default function RegisterPage() {
 
             <p className="pt-1 text-center text-xs text-muted">
               Already registered?{' '}
-              <Link href="/login" className="font-semibold text-signal-orange hover:underline">
+              <Link href="/login" className="font-semibold text-electric-blue hover:underline">
                 Sign in
               </Link>
             </p>

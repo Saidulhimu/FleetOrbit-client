@@ -97,7 +97,7 @@ export function AppShell({
               className={cn(
                 'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                 active
-                  ? 'bg-signal-orange text-white'
+                  ? 'bg-electric-blue text-white shadow-sm'
                   : 'text-slate-200 hover:bg-white/10 hover:text-white',
               )}
             >
@@ -176,7 +176,7 @@ export function AppShell({
                   <p className="text-sm font-semibold text-orbit-navy">Notifications</p>
                   <button
                     type="button"
-                    className="text-xs text-signal-orange hover:underline"
+                    className="text-xs text-electric-blue hover:underline"
                     onClick={() => setNotifOpen(false)}
                   >
                     Close

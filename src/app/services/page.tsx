@@ -55,7 +55,7 @@ export default function ServicesPage() {
       <main>
         <section className="bg-orbit-navy py-16 text-white">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-orbit-accent">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-live">
               Configured Freight Services
             </p>
             <h1 className="mt-2 font-display text-4xl font-bold">
@@ -98,7 +98,7 @@ export default function ServicesPage() {
                   <div className="mt-7 pt-2">
                     <Link
                       href="/register"
-                      className="inline-flex items-center gap-2 rounded-md bg-signal-orange px-5 py-2.5 text-sm font-semibold text-white hover:bg-signal-orange-hover"
+                      className="inline-flex items-center gap-2 rounded-md bg-electric-blue px-5 py-2.5 text-sm font-semibold text-white hover:bg-electric-blue-hover"
                     >
                       Book This Service
                       <ArrowRight className="h-4 w-4" />

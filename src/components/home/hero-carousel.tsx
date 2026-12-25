@@ -124,7 +124,7 @@ export function HeroCarousel() {
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <Link
                   href={slide.primaryCta.href}
-                  className="inline-flex items-center gap-2 rounded-md bg-signal-orange px-6 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-signal-orange-hover"
+                  className="inline-flex items-center gap-2 rounded-md bg-electric-blue px-6 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-electric-blue-hover"
                 >
                   {slide.primaryCta.label}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function HeroCarousel() {
                 </Link>
               </div>
 
-              <p className="pt-2 font-mono text-xs text-teal-300">{slide.highlight}</p>
+              <p className="pt-2 font-mono text-xs text-emerald-live">{slide.highlight}</p>
             </div>
           );
         })}
@@ -156,7 +156,7 @@ export function HeroCarousel() {
                 onClick={() => setActive(idx)}
                 className={cn(
                   'h-2 rounded-full transition-all duration-300',
-                  idx === active ? 'w-8 bg-orbit-accent' : 'w-2 bg-white/40 hover:bg-white/70',
+                  idx === active ? 'w-8 bg-electric-blue' : 'w-2 bg-white/40 hover:bg-white/70',
                 )}
               />
             ))}

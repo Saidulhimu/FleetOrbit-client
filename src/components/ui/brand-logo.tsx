@@ -10,13 +10,16 @@ interface FleetOrbitLogoProps {
 const iconSizes = {
   sm: 28,
   md: 36,
-  lg: 44,
+  lg: 46,
 };
 
 /**
- * Custom geometric brand mark for Fleet Orbit:
- * Dual interlocking orbital arcs representing weight/volume balance and active routing,
- * anchored by a Signal Orange beacon node and forward vector arrow.
+ * Final Fleet Orbit brand mark:
+ * - Bold geometric F monogram legible down to 32×32 favicon
+ * - Negative-space curved road sweeping upward through the F
+ * - Subtle orbital arc conveying continuous movement
+ * - Small Emerald Green location waypoint accent
+ * Palette: Navy (#0B1B33) + Electric Blue (#2563EB) + Emerald Green (#10B981)
  */
 export function FleetOrbitLogo({
   variant = 'light',
@@ -32,58 +35,57 @@ export function FleetOrbitLogo({
       <svg
         width={px}
         height={px}
-        viewBox="0 0 48 48"
+        viewBox="0 0 64 64"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className="shrink-0"
       >
-        {/* Background badge */}
+        <defs>
+          {/* Negative-space curved road mask carved cleanly out of the geometric F */}
+          <mask id="fo-road-cut">
+            <rect width="64" height="64" fill="#FFFFFF" />
+            {/* Curved road sweeping from bottom-left base up through the F */}
+            <path
+              d="M 14 54 C 14 38, 28 36, 48 20"
+              stroke="#000000"
+              strokeWidth="4.6"
+              strokeLinecap="round"
+            />
+          </mask>
+        </defs>
+
+        {/* Rounded square Navy container */}
         <rect
-          width="48"
-          height="48"
-          rx="12"
-          fill={isLight ? 'rgba(255,255,255,0.08)' : '#0B1B33'}
+          width="64"
+          height="64"
+          rx="16"
+          fill="#0B1B33"
           stroke={isLight ? 'rgba(255,255,255,0.16)' : '#0B1B33'}
           strokeWidth="1.5"
         />
-        {/* Outer precision orbit ring */}
-        <circle
-          cx="24"
-          cy="24"
-          r="15"
-          stroke={isLight ? '#FFFFFF' : '#FFFFFF'}
-          strokeOpacity="0.25"
-          strokeWidth="2.5"
-        />
-        {/* Active outer arc (teal/cyan motion) */}
+
+        {/* Subtle orbital movement arc wrapping bottom-right to top-right */}
         <path
-          d="M 13.5 14 A 15 15 0 0 1 38 24"
-          stroke="#14B8A6"
-          strokeWidth="2.75"
+          d="M 28 53 A 22 22 0 0 0 53 27"
+          stroke="#10B981"
+          strokeOpacity="0.9"
+          strokeWidth="3.2"
           strokeLinecap="round"
         />
-        {/* Tilted orbital ellipse */}
-        <ellipse
-          cx="24"
-          cy="24"
-          rx="16"
-          ry="7.5"
-          transform="rotate(-32 24 24)"
-          stroke="#F2600C"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
-        {/* Forward arrow / navigation delta core */}
-        <path
-          d="M 18 29 L 29.5 17.5 M 29.5 17.5 L 22 17.5 M 29.5 17.5 L 29.5 25"
-          stroke="#FFFFFF"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Signal Orange orbital beacon */}
-        <circle cx="37.5" cy="14" r="3.5" fill="#F2600C" stroke="#0B1B33" strokeWidth="1.5" />
+
+        {/* Bold geometric F monogram with negative-space curved road */}
+        <g mask="url(#fo-road-cut)">
+          {/* Vertical stem */}
+          <rect x="16" y="13" width="12" height="39" rx="3.5" fill="#2563EB" />
+          {/* Top bar */}
+          <rect x="16" y="13" width="31" height="10.5" rx="3.5" fill="#2563EB" />
+          {/* Middle bar */}
+          <rect x="16" y="29" width="23" height="9.5" rx="3" fill="#FFFFFF" />
+        </g>
+
+        {/* Small Emerald Green location waypoint beacon at the orbit destination */}
+        <circle cx="49" cy="18" r="5" fill="#10B981" stroke="#0B1B33" strokeWidth="2.2" />
       </svg>
 
       {showWordmark && (
@@ -94,7 +96,7 @@ export function FleetOrbitLogo({
             isLight ? 'text-white' : 'text-orbit-navy',
           )}
         >
-          Fleet<span className="text-orbit-accent">Orbit</span>
+          Fleet<span className="text-electric-blue">Orbit</span>
         </span>
       )}
     </span>

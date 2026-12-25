@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost';
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'urgent' | 'ghost';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -10,11 +10,12 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-signal-orange text-white hover:bg-signal-orange-hover focus-visible:ring-signal-orange',
-  secondary: 'bg-orbit-navy text-white hover:bg-slate-800 focus-visible:ring-orbit-navy',
-  outline: 'border border-border-subtle bg-surface text-ink hover:bg-slate-50 focus-visible:ring-orbit-navy',
+  primary: 'bg-electric-blue text-white hover:bg-electric-blue-hover focus-visible:ring-electric-blue',
+  secondary: 'bg-orbit-navy text-white hover:bg-orbit-navy-soft focus-visible:ring-orbit-navy',
+  outline: 'border border-border-subtle bg-surface text-ink hover:bg-slate-50 focus-visible:ring-electric-blue',
   danger: 'bg-status-danger text-white hover:bg-red-800 focus-visible:ring-status-danger',
-  ghost: 'text-muted hover:bg-slate-100 hover:text-ink focus-visible:ring-orbit-navy',
+  urgent: 'bg-signal-orange text-white hover:bg-signal-orange-hover focus-visible:ring-signal-orange',
+  ghost: 'text-muted hover:bg-slate-100 hover:text-ink focus-visible:ring-electric-blue',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
