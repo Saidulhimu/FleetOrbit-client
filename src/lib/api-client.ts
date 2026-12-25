@@ -25,13 +25,35 @@ export class ApiClientError extends Error {
 
 export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
+  skipRefresh?: boolean;
+}
+
+let refreshPromise: Promise<boolean> | null = null;
+
+async function attemptTokenRefresh(): Promise<boolean> {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        const res = await fetch(`${publicEnv.apiBaseUrl.replace(/\/$/, '')}/auth/refresh`, {
+          method: 'POST',
+          credentials: 'include',
+        });
+        return res.ok;
+      } catch {
+        return false;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+  }
+  return refreshPromise;
 }
 
 export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<ApiSuccessResponse<T>> {
-  const { body, headers, ...rest } = options;
+  const { body, headers, skipRefresh = false, ...rest } = options;
   const url = `${publicEnv.apiBaseUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
 
   const response = await fetch(url, {
@@ -43,6 +65,19 @@ export async function apiRequest<T>(
     },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
+
+  if (
+    response.status === 401 &&
+    !skipRefresh &&
+    !path.includes('/auth/login') &&
+    !path.includes('/auth/refresh') &&
+    !path.includes('/auth/register')
+  ) {
+    const refreshed = await attemptTokenRefresh();
+    if (refreshed) {
+      return apiRequest<T>(path, { ...options, skipRefresh: true });
+    }
+  }
 
   if (response.status === 204) {
     return { data: undefined as T };
