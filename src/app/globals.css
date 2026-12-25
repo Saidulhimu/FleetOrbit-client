@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* Fleet Orbit Design Tokens — Control Room, Not Admin Template */
+@theme inline {
+  --color-orbit-navy: #0b1b33;
+  --color-signal-orange: #c2410c;
+  --color-signal-orange-hover: #9a3412;
+  --color-orbit-accent: #f2600c;
+  --color-canvas: #f6f8fb;
+  --color-surface: #ffffff;
+  --color-ink: #101828;
+  --color-muted: #475467;
+  --color-border-subtle: #e2e8f0;
+  --color-status-success: #15803d;
+  --color-status-warning: #b45309;
+  --color-status-danger: #b91c1c;
+  --color-status-info: #0f766e;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
