@@ -11,6 +11,7 @@ import { useAuth } from '@/components/providers/auth-provider';
 import { PageSkeleton, UnauthorizedState } from '@/components/ui/states';
 import { OrbitAiDrawer } from '@/components/ui/orbit-ai-drawer';
 import { getRoleHomePath, ROLE_LABELS, type NotificationRecord, type Role } from '@/types/domain';
+import { FleetOrbitLogo } from '@/components/ui/brand-logo';
 import { cn, formatDateTime } from '@/lib/utils';
 
 export function AppShell({
@@ -68,16 +69,11 @@ export function AppShell({
   const sidebarContent = (
     <div className="flex h-full flex-col bg-orbit-navy text-white">
       <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-orbit-accent font-mono text-xs font-bold">
-            FO
-          </span>
-          <div>
-            <p className="font-display text-base font-semibold leading-tight">Fleet Orbit</p>
-            <p className="font-mono text-[10px] uppercase tracking-wider text-slate-300">
-              {ROLE_LABELS[user.role]}
-            </p>
-          </div>
+        <Link href="/" className="block">
+          <FleetOrbitLogo variant="light" size="sm" />
+          <p className="mt-0.5 pl-9 font-mono text-[10px] uppercase tracking-wider text-slate-300">
+            {ROLE_LABELS[user.role]}
+          </p>
         </Link>
         <button
           type="button"
