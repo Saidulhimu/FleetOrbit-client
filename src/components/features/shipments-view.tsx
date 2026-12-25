@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { PageHeader } from '@/components/ui/telemetry';
 import { apiRequest } from '@/lib/api-client';
 import { formatBdtFromPaisa, formatVolumeFromMl, formatWeightFromGrams } from '@/lib/format';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import type { ShipmentRecord } from '@/types/domain';
 
 export function ShipmentsTableView({
@@ -24,12 +25,13 @@ export function ShipmentsTableView({
 }) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 250);
 
   const query = useQuery({
-    queryKey: ['shipments', search, status],
+    queryKey: ['shipments', debouncedSearch, status],
     queryFn: () => {
       const qs = new URLSearchParams();
-      if (search.trim()) qs.set('search', search.trim());
+      if (debouncedSearch.trim()) qs.set('search', debouncedSearch.trim());
       if (status) qs.set('status', status);
       return apiRequest<ShipmentRecord[]>(`/shipments?${qs.toString()}`);
     },

@@ -10,7 +10,7 @@ import { apiRequest } from '@/lib/api-client';
 import { useAuth } from '@/components/providers/auth-provider';
 import { PageSkeleton, UnauthorizedState } from '@/components/ui/states';
 import { OrbitAiDrawer } from '@/components/ui/orbit-ai-drawer';
-import { ROLE_LABELS, type NotificationRecord, type Role } from '@/types/domain';
+import { getRoleHomePath, ROLE_LABELS, type NotificationRecord, type Role } from '@/types/domain';
 import { cn, formatDateTime } from '@/lib/utils';
 
 export function AppShell({
@@ -52,7 +52,7 @@ export function AppShell({
   if (!allowedRoles.includes(user.role)) {
     return (
       <div className="min-h-screen bg-canvas p-8">
-        <UnauthorizedState />
+        <UnauthorizedState homeHref={getRoleHomePath(user.role)} />
       </div>
     );
   }

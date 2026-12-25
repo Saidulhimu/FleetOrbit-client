@@ -4,6 +4,11 @@ const apiOrigin = process.env.API_PROXY_ORIGIN;
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  compress: true,
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'recharts'],
+  },
   async rewrites() {
     if (!apiOrigin) {
       return [];

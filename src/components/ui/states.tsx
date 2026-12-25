@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { AlertTriangle, Inbox, ShieldAlert } from 'lucide-react';
 import { Button } from './primitives';
 
@@ -71,7 +72,13 @@ export function ErrorState({
   );
 }
 
-export function UnauthorizedState({ message }: { message?: string }) {
+export function UnauthorizedState({
+  message,
+  homeHref,
+}: {
+  message?: string;
+  homeHref?: string;
+}) {
   return (
     <div className="mx-auto my-12 flex max-w-lg flex-col items-center rounded-lg border border-border-subtle bg-surface px-6 py-12 text-center">
       <ShieldAlert className="h-10 w-10 text-status-danger" aria-hidden="true" />
@@ -79,6 +86,14 @@ export function UnauthorizedState({ message }: { message?: string }) {
       <p className="mt-2 text-sm text-muted">
         {message ?? 'Your current role does not have permission to view this workspace.'}
       </p>
+      {homeHref && (
+        <Link
+          href={homeHref}
+          className="mt-5 rounded-md bg-orbit-navy px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          Go to My Dashboard
+        </Link>
+      )}
     </div>
   );
 }

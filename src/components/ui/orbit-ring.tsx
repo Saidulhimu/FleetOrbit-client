@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { formatVolumeFromMl, formatWeightFromGrams } from '@/lib/format';
 
 interface OrbitRingProps {
@@ -21,7 +22,7 @@ function getRingColor(pct: number): string {
  * Inner ring = cargo volume utilization (ml).
  * Visual indicator only — server validation remains authoritative (BR-01, BR-02).
  */
-export function OrbitRing({
+export const OrbitRing = memo(function OrbitRing({
   currentWeightG,
   maxWeightG,
   currentVolumeMl,
@@ -73,6 +74,7 @@ export function OrbitRing({
             strokeLinecap="round"
             strokeDasharray={outerCirc}
             strokeDashoffset={outerOffset}
+            className="transition-[stroke-dashoffset,stroke] duration-300 ease-out"
           />
           <circle
             cx={center}
@@ -92,6 +94,7 @@ export function OrbitRing({
             strokeLinecap="round"
             strokeDasharray={innerCirc}
             strokeDashoffset={innerOffset}
+            className="transition-[stroke-dashoffset,stroke] duration-300 ease-out"
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -120,4 +123,4 @@ export function OrbitRing({
       )}
     </div>
   );
-}
+});
