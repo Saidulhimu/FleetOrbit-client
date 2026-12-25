@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { ArrowRight, CheckCircle2, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/components/providers/auth-provider';
-import { Button, Card, Field, Input } from '@/components/ui/primitives';
+import { FleetOrbitLogo } from '@/components/ui/brand-logo';
+import { Button, Field, Input } from '@/components/ui/primitives';
 import { apiRequest } from '@/lib/api-client';
 import type { AuthUser } from '@/types/domain';
 
@@ -15,6 +17,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -37,50 +40,131 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
-      <Card className="w-full max-w-md p-8">
-        <Link href="/" className="font-display text-xl font-bold text-orbit-navy">
-          Fleet Orbit
-        </Link>
-        <h1 className="mt-2 font-display text-2xl font-bold text-orbit-navy">
-          Customer Registration
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Public registration creates Customer accounts only. Staff accounts are invited by Admin.
-        </p>
+    <div className="flex min-h-screen bg-canvas">
+      {/* Left Visual Split Banner */}
+      <div className="relative hidden w-1/2 overflow-hidden bg-orbit-navy text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/auth-banner.jpg"
+          alt="Fleet Orbit twilight highway logistics network"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0B1B33]/92 via-[#0B1B33]/75 to-[#0B1B33]/55" />
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-4">
-          <Field label="Full name" htmlFor="reg-name">
-            <Input id="reg-name" required value={name} onChange={(e) => setName(e.target.value)} />
-          </Field>
-          <Field label="Email address" htmlFor="reg-email">
-            <Input id="reg-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          </Field>
-          <Field label="Phone number (optional)" htmlFor="reg-phone">
-            <Input id="reg-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+8801..." />
-          </Field>
-          <Field label="Password" htmlFor="reg-password" hint="Minimum 8 characters">
-            <Input id="reg-password" type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
-          </Field>
-
-          {error && (
-            <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-status-danger">
-              {error}
-            </p>
-          )}
-
-          <Button type="submit" className="w-full" disabled={submitting}>
-            {submitting ? 'Creating account...' : 'Create Customer Account'}
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-xs text-muted">
-          Already registered?{' '}
-          <Link href="/login" className="font-medium text-signal-orange hover:underline">
-            Sign in
+        <div className="relative z-10">
+          <Link href="/">
+            <FleetOrbitLogo variant="light" size="lg" />
           </Link>
+        </div>
+
+        <div className="relative z-10 max-w-md space-y-5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs text-orbit-accent backdrop-blur-sm">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Customer Self-Registration
+          </span>
+          <h2 className="font-display text-4xl font-bold leading-tight">
+            Ship smarter with verified quotes &amp; proof.
+          </h2>
+          <ul className="space-y-2.5 text-sm text-slate-200">
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-teal-400" />
+              Instant BDT quotes stored as immutable snapshots
+            </li>
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-teal-400" />
+              Cash on Delivery (COD) or SSLCommerz sandbox payment
+            </li>
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-teal-400" />
+              Last-mile tracking &amp; digital e-POD receipts
+            </li>
+          </ul>
+        </div>
+
+        <p className="relative z-10 font-mono text-xs text-slate-400">
+          Staff accounts (Dispatcher / Fleet / Driver) are invited by Admin.
         </p>
-      </Card>
+      </div>
+
+      {/* Right Signup Form */}
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-8">
+        <div className="w-full max-w-md space-y-6">
+          <div className="lg:hidden">
+            <Link href="/">
+              <FleetOrbitLogo variant="dark" size="md" />
+            </Link>
+          </div>
+
+          <div>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-orbit-navy">
+              Create customer account
+            </h1>
+            <p className="mt-1.5 text-sm text-muted">
+              Public registration creates Customer accounts only.
+            </p>
+          </div>
+
+          <form
+            onSubmit={(e) => void handleSubmit(e)}
+            className="space-y-4 rounded-xl border border-border-subtle bg-surface p-6 shadow-sm sm:p-7"
+          >
+            <Field label="Full name" htmlFor="reg-name">
+              <Input id="reg-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" />
+            </Field>
+            <Field label="Email address" htmlFor="reg-email">
+              <Input id="reg-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+            </Field>
+            <Field label="Phone number (optional)" htmlFor="reg-phone">
+              <Input id="reg-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+8801..." />
+            </Field>
+            <Field label="Password" htmlFor="reg-password" hint="Minimum 8 characters">
+              <div className="relative">
+                <Input
+                  id="reg-password"
+                  type={showPassword ? 'text' : 'password'}
+                  minLength={8}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-muted hover:text-ink"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </Field>
+
+            {error && (
+              <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-status-danger">
+                {error}
+              </p>
+            )}
+
+            <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+              {submitting ? 'Creating account...' : 'Create Customer Account'}
+              {!submitting && <ArrowRight className="h-4 w-4" />}
+            </Button>
+
+            <p className="pt-1 text-center text-xs text-muted">
+              Already registered?{' '}
+              <Link href="/login" className="font-semibold text-signal-orange hover:underline">
+                Sign in
+              </Link>
+            </p>
+          </form>
+
+          <p className="text-center text-xs text-muted">
+            <Link href="/" className="hover:text-ink hover:underline">
+              ← Back to Fleet Orbit Home
+            </Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
