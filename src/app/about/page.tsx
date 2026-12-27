@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -48,11 +49,13 @@ export default function AboutPage() {
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden bg-orbit-navy py-20 text-white lg:py-24">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/our-company.jpg"
+          <Image
+            src="/images/our-company.webp"
             alt="Fleet Orbit regional logistics hub"
-            className="absolute inset-0 h-full w-full object-cover opacity-20"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-20"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B1B33] via-[#0B1B33]/90 to-[#0B1B33]/65" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -121,12 +124,14 @@ export default function AboutPage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-2xl border border-border-subtle shadow-xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/fleet-command.jpg"
+              <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-border-subtle shadow-xl">
+                <Image
+                  src="/images/fleet-command.webp"
                   alt="Fleet Orbit operations specialists monitoring routes"
-                  className="aspect-[16/10] w-full object-cover"
+                  fill
+                  loading="lazy"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
                 />
               </div>
             </div>

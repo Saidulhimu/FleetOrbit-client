@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -21,7 +22,7 @@ const DETAILED_SERVICES = [
     subtitle: 'Dependable, cost-effective cargo transport across every major division.',
     description:
       'Designed for manufacturers, wholesalers, and retail distributors moving scheduled consignments across Bangladesh. Every shipment receives upfront locked pricing, balanced vehicle loading, and verified handover at delivery.',
-    image: '/images/service-standard.jpg',
+    image: '/images/service-standard.webp',
     alt: 'Fleet Orbit standard freight trucks traveling across a modern bridge',
     icon: Truck,
     features: [
@@ -42,7 +43,7 @@ const DETAILED_SERVICES = [
     subtitle: 'Fast-lane transport when time-sensitive shipments cannot wait.',
     description:
       'Ideal for urgent spare parts, medical supplies, retail restocks, and high-priority business parcels. Express consignments receive first-in-queue vehicle dispatch, closer monitoring by our operations desk, and expedited last-mile routing.',
-    image: '/images/service-express.jpg',
+    image: '/images/service-express.webp',
     alt: 'Fleet Orbit express delivery van moving along an elevated highway at twilight',
     icon: Zap,
     features: [
@@ -63,7 +64,7 @@ const DETAILED_SERVICES = [
     subtitle: 'Scheduled high-capacity trucking linking ports, factories, and regional hubs.',
     description:
       'Move palletized goods, garment cartons, raw materials, and industrial equipment reliably between Chattogram Port, Gazipur industrial zones, Dhaka hubs, and regional depots with experienced, properly licensed drivers.',
-    image: '/images/service-linehaul.jpg',
+    image: '/images/service-linehaul.webp',
     alt: 'Heavy cargo trucks staged at a modern inter-city logistics terminal at twilight',
     icon: Waypoints,
     features: [
@@ -84,7 +85,7 @@ const DETAILED_SERVICES = [
     subtitle: 'Organized staging, sorting, and seamless transfer between routes.',
     description:
       'Reduce holding bottlenecks with clean, access-controlled regional hubs built for rapid loading, parcel sorting, and outbound consolidation so your inventory keeps moving smoothly into last-mile delivery.',
-    image: '/images/service-warehouse.jpg',
+    image: '/images/service-warehouse.webp',
     alt: 'Clean modern logistics warehouse aisle with specialists scanning pallets',
     icon: Warehouse,
     features: [
@@ -137,11 +138,13 @@ export default function ServicesPage() {
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden bg-orbit-navy py-20 text-white lg:py-24">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/service-linehaul.jpg"
+          <Image
+            src="/images/service-linehaul.webp"
             alt="Fleet Orbit cargo terminal"
-            className="absolute inset-0 h-full w-full object-cover opacity-25"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-25"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B1B33] via-[#0B1B33]/90 to-[#0B1B33]/65" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -185,12 +188,14 @@ export default function ServicesPage() {
                 className="grid scroll-mt-24 items-center gap-10 lg:grid-cols-12 lg:gap-14"
               >
                 <div className={reversed ? 'lg:order-2 lg:col-span-6' : 'lg:col-span-6'}>
-                  <div className="overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-lg">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-lg">
+                    <Image
                       src={service.image}
                       alt={service.alt}
-                      className="aspect-[16/10] w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                      fill
+                      loading="lazy"
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-500 hover:scale-[1.03]"
                     />
                   </div>
                 </div>

@@ -6,8 +6,25 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  images: {
+    // Images in public/images are pre-optimized WebP (35-115 KB) served straight from CDN edge.
+    unoptimized: true,
+  },
   experimental: {
     optimizePackageImports: ['lucide-react', 'recharts'],
+  },
+  async headers() {
+    return [
+      {
+        source: '/images/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+    ];
   },
   async rewrites() {
     if (!apiOrigin) {

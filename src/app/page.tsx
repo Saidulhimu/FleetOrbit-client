@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -150,12 +151,14 @@ export default function LandingPage() {
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="relative lg:col-span-6">
-              <div className="overflow-hidden rounded-2xl border border-border-subtle shadow-xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/our-company.jpg"
+              <div className="relative aspect-[16/11] overflow-hidden rounded-2xl border border-border-subtle shadow-xl">
+                <Image
+                  src="/images/our-company.webp"
                   alt="Fleet Orbit regional logistics hub with white and navy trucks at golden hour"
-                  className="aspect-[16/11] w-full object-cover"
+                  fill
+                  loading="lazy"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
                 />
               </div>
               <div className="absolute -right-3 -bottom-5 rounded-xl border border-border-subtle bg-surface px-5 py-4 shadow-lg sm:right-6">

@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { apiRequest } from '@/lib/api-client';
 import type { AuthUser, Role } from '@/types/domain';
@@ -14,24 +15,65 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const PUBLIC_PATHS_NO_AUTH_REQUIRED = new Set([
+  '/',
+  '/services',
+  '/pricing',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/terms',
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+]);
+
+function isPublicPath(pathname: string | null): boolean {
+  if (!pathname) return false;
+  return PUBLIC_PATHS_NO_AUTH_REQUIRED.has(pathname) || pathname.startsWith('/track');
+}
+
+function hasSessionHintCookie(): boolean {
+  if (typeof document === 'undefined') return false;
+  return document.cookie.split(';').some((cookie) => cookie.trim().startsWith('fo_session=1'));
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const pathname = usePathname();
+  const [user, setUserState] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [checkedOnce, setCheckedOnce] = useState(false);
+
+  const setUser = useCallback((nextUser: AuthUser | null) => {
+    setUserState(nextUser);
+    setLoading(false);
+    setCheckedOnce(true);
+  }, []);
 
   const refreshUser = useCallback(async () => {
     try {
       const res = await apiRequest<{ user: AuthUser }>('/auth/me');
-      setUser(res.data.user);
+      setUserState(res.data.user);
     } catch {
-      setUser(null);
+      setUserState(null);
     } finally {
       setLoading(false);
+      setCheckedOnce(true);
     }
   }, []);
 
   useEffect(() => {
-    void refreshUser();
-  }, [refreshUser]);
+    // Skip redundant 401 -> 401 refresh calls on public pages when no session cookie exists.
+    if (!checkedOnce && isPublicPath(pathname) && !hasSessionHintCookie()) {
+      setLoading(false);
+      return;
+    }
+
+    if (!checkedOnce) {
+      void refreshUser();
+    }
+  }, [pathname, checkedOnce, refreshUser]);
 
   const logout = useCallback(async () => {
     try {
@@ -39,7 +81,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Clear local auth state even if network logout fails.
     } finally {
-      setUser(null);
+      setUserState(null);
+      if (typeof document !== 'undefined') {
+        document.cookie = 'fo_session=; path=/; max-age=0';
+      }
     }
   }, []);
 

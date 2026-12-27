@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import {
@@ -35,11 +36,13 @@ export default function ContactPage() {
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden bg-orbit-navy py-20 text-white">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/fleet-command.jpg"
+          <Image
+            src="/images/fleet-command.webp"
             alt="Fleet Orbit operations support desk"
-            className="absolute inset-0 h-full w-full object-cover opacity-20"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-20"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B1B33] via-[#0B1B33]/92 to-[#0B1B33]/70" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

@@ -62,6 +62,8 @@ export default function PricingPage() {
   const ratesQuery = useQuery({
     queryKey: ['public-pricing'],
     queryFn: () => apiRequest<PricingRate[]>('/pricing'),
+    staleTime: 5 * 60_000,
+    refetchOnMount: false,
   });
 
   const activeRates = (ratesQuery.data?.data ?? []).filter((r) => r.isActive);

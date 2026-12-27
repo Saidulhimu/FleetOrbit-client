@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
@@ -31,7 +32,7 @@ const SLIDES: HeroSlide[] = [
     headline: 'Every load, in its right orbit.',
     subheadline:
       'Reliable freight, scheduled dispatch, and verified door-to-door delivery connecting businesses across Bangladesh — built for speed, safety, and complete peace of mind.',
-    image: '/images/hero-fleet.jpg',
+    image: '/images/hero-fleet.webp',
     alt: 'Fleet Orbit delivery trucks lined up at a modern logistics hub at dusk',
     primaryCta: { label: 'Book Shipment', href: '/register' },
     secondaryCta: { label: 'Explore Services', href: '/services' },
@@ -47,7 +48,7 @@ const SLIDES: HeroSlide[] = [
     headline: 'Urgent cargo delivered right on schedule.',
     subheadline:
       'Dedicated priority vans and express inter-city routes for time-critical retail, medical, and commercial consignments with live milestone updates from pickup to doorstep.',
-    image: '/images/service-express.jpg',
+    image: '/images/service-express.webp',
     alt: 'Fleet Orbit express delivery van moving along an elevated city highway at twilight',
     primaryCta: { label: 'View Pricing', href: '/pricing' },
     secondaryCta: { label: 'Our Services', href: '/services#express' },
@@ -63,7 +64,7 @@ const SLIDES: HeroSlide[] = [
     headline: 'Proof and accountability at every stop.',
     subheadline:
       'Every delivery closes with one-time passcode confirmation, digital signature or photo proof, and instant invoicing — keeping senders and receivers protected on every order.',
-    image: '/images/service-standard.jpg',
+    image: '/images/service-standard.webp',
     alt: 'Fleet Orbit medium-duty trucks crossing a wide modern highway bridge',
     primaryCta: { label: 'Create Account', href: '/register' },
     secondaryCta: { label: 'Contact Sales', href: '/contact' },
@@ -79,6 +80,11 @@ const SLIDES: HeroSlide[] = [
 export function HeroCarousel() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [mountedSlides, setMountedSlides] = useState<number[]>([0]);
+
+  useEffect(() => {
+    setMountedSlides((prev) => (prev.includes(active) ? prev : [...prev, active]));
+  }, [active]);
 
   useEffect(() => {
     if (paused) return;
@@ -101,7 +107,7 @@ export function HeroCarousel() {
       onMouseLeave={() => setPaused(false)}
       aria-label="Fleet Orbit hero showcase"
     >
-      {/* Background slides */}
+      {/* Background slides (only mount active/visited slides for faster initial load) */}
       {SLIDES.map((slide, idx) => (
         <div
           key={slide.image}
@@ -111,12 +117,17 @@ export function HeroCarousel() {
           )}
           aria-hidden={idx !== active}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={slide.image}
-            alt={slide.alt}
-            className="h-full w-full object-cover object-center"
-          />
+          {mountedSlides.includes(idx) && (
+            <Image
+              src={slide.image}
+              alt={slide.alt}
+              fill
+              priority={idx === 0}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B1B33]/95 via-[#0B1B33]/78 to-[#0B1B33]/30" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0B1B33]/85 via-transparent to-[#0B1B33]/30" />
         </div>

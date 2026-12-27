@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
@@ -69,11 +70,13 @@ function LoginForm() {
     <div className="flex min-h-screen bg-canvas">
       {/* Left Visual Split Banner */}
       <div className="relative hidden w-1/2 overflow-hidden bg-orbit-navy text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/auth-banner.jpg"
+        <Image
+          src="/images/auth-banner.webp"
           alt="Fleet Orbit twilight freight corridor"
-          className="absolute inset-0 h-full w-full object-cover"
+          fill
+          priority
+          sizes="50vw"
+          className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-br from-[#0B1B33]/92 via-[#0B1B33]/78 to-[#0B1B33]/55" />
 
