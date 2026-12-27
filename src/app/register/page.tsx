@@ -46,43 +46,47 @@ export default function RegisterPage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/auth-banner.jpg"
-          alt="Fleet Orbit twilight highway logistics network"
+          alt="Fleet Orbit twilight freight corridor"
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0B1B33]/92 via-[#0B1B33]/75 to-[#0B1B33]/55" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0B1B33]/92 via-[#0B1B33]/78 to-[#0B1B33]/55" />
 
         <div className="relative z-10">
-          <Link href="/">
+          <Link href="/" aria-label="Fleet Orbit Home">
             <FleetOrbitLogo variant="light" size="lg" />
           </Link>
         </div>
 
-        <div className="relative z-10 max-w-md space-y-5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs text-emerald-live backdrop-blur-sm">
+        <div className="relative z-10 max-w-md space-y-6">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-emerald-live backdrop-blur-sm">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Customer Self-Registration
+            Ship With Confidence
           </span>
           <h2 className="font-display text-4xl font-bold leading-tight">
-            Ship smarter with verified quotes &amp; proof.
+            Fast booking, clear pricing, verified delivery.
           </h2>
-          <ul className="space-y-2.5 text-sm text-slate-200">
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-teal-400" />
-              Instant BDT quotes stored as immutable snapshots
+          <p className="text-sm leading-relaxed text-slate-300">
+            Create your Fleet Orbit account in under a minute and start scheduling reliable
+            deliveries across major hubs in Bangladesh.
+          </p>
+          <ul className="space-y-3 text-sm text-slate-200">
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-live" />
+              Upfront, locked BDT quotes with zero hidden fees
             </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-teal-400" />
-              Cash on Delivery (COD) or SSLCommerz sandbox payment
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-live" />
+              Pay online securely or choose Cash on Delivery
             </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-teal-400" />
-              Last-mile tracking &amp; digital e-POD receipts
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-live" />
+              Live milestone tracking &amp; digital delivery receipts
             </li>
           </ul>
         </div>
 
-        <p className="relative z-10 font-mono text-xs text-slate-400">
-          Staff accounts (Dispatcher / Fleet / Driver) are invited by Admin.
+        <p className="relative z-10 text-xs text-slate-400">
+          © 2026 Fleet Orbit Logistics Ltd. · Dhaka, Bangladesh
         </p>
       </div>
 
@@ -97,25 +101,43 @@ export default function RegisterPage() {
 
           <div>
             <h1 className="font-display text-3xl font-bold tracking-tight text-orbit-navy">
-              Create customer account
+              Create your account
             </h1>
             <p className="mt-1.5 text-sm text-muted">
-              Public registration creates Customer accounts only.
+              Start booking, tracking, and managing your shipments with Fleet Orbit.
             </p>
           </div>
 
           <form
             onSubmit={(e) => void handleSubmit(e)}
-            className="space-y-4 rounded-xl border border-border-subtle bg-surface p-6 shadow-sm sm:p-7"
+            className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-6 shadow-sm sm:p-8"
           >
             <Field label="Full name" htmlFor="reg-name">
-              <Input id="reg-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" />
+              <Input
+                id="reg-name"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Mahmudul Hasan"
+              />
             </Field>
             <Field label="Email address" htmlFor="reg-email">
-              <Input id="reg-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+              <Input
+                id="reg-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@company.com"
+              />
             </Field>
             <Field label="Phone number (optional)" htmlFor="reg-phone">
-              <Input id="reg-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+8801..." />
+              <Input
+                id="reg-phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+880 1XXX-XXXXXX"
+              />
             </Field>
             <Field label="Password" htmlFor="reg-password" hint="Minimum 8 characters">
               <div className="relative">
@@ -127,6 +149,7 @@ export default function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pr-10"
+                  placeholder="Create a strong password"
                 />
                 <button
                   type="button"
@@ -140,18 +163,21 @@ export default function RegisterPage() {
             </Field>
 
             {error && (
-              <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-status-danger">
+              <p
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-status-danger"
+              >
                 {error}
               </p>
             )}
 
             <Button type="submit" size="lg" className="w-full" disabled={submitting}>
-              {submitting ? 'Creating account...' : 'Create Customer Account'}
+              {submitting ? 'Creating account...' : 'Create Account'}
               {!submitting && <ArrowRight className="h-4 w-4" />}
             </Button>
 
-            <p className="pt-1 text-center text-xs text-muted">
-              Already registered?{' '}
+            <p className="pt-2 text-center text-xs text-muted">
+              Already have an account?{' '}
               <Link href="/login" className="font-semibold text-electric-blue hover:underline">
                 Sign in
               </Link>

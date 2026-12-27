@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { PublicFooter, PublicHeader } from '@/components/layout/public-shell';
 import { Card } from '@/components/ui/primitives';
 import { ErrorState, PageSkeleton } from '@/components/ui/states';
@@ -24,6 +24,14 @@ interface PublicTrackPayload {
   statusEvents: Array<{ toStatus: string; createdAt: string }>;
 }
 
+function formatMilestone(status: string): string {
+  return status
+    .toLowerCase()
+    .split('_')
+    .map((word) => (word ? word[0]!.toUpperCase() + word.slice(1) : ''))
+    .join(' ');
+}
+
 export default function TrackResultPage() {
   const params = useParams<{ code: string }>();
   const code = decodeURIComponent(params.code ?? '');
@@ -35,57 +43,64 @@ export default function TrackResultPage() {
   });
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen bg-canvas text-ink">
       <PublicHeader />
-      <main className="mx-auto max-w-3xl px-6 py-12">
-        <Link href="/track" className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+      <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+        <Link
+          href="/track"
+          className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-orbit-navy"
+        >
           <ArrowLeft className="h-4 w-4" />
-          Back to lookup
+          Back to tracking lookup
         </Link>
 
         {query.isLoading && <PageSkeleton />}
         {query.isError && (
           <ErrorState
             title="Shipment not found"
-            message={query.error.message}
+            message="Please double-check your tracking code and try again."
             onRetry={() => void query.refetch()}
           />
         )}
 
         {query.data && (
-          <Card className="space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-4">
+          <Card className="space-y-6 rounded-2xl p-6 sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-5">
               <div>
-                <p className="font-mono text-xs text-muted">Tracking Code</p>
-                <h1 className="font-mono text-2xl font-bold text-orbit-navy">
+                <p className="text-xs font-medium text-muted">Tracking Code</p>
+                <h1 className="mt-0.5 font-mono text-2xl font-bold text-orbit-navy">
                   {query.data.data.trackingCode}
                 </h1>
-                <p className="mt-1 text-sm text-muted">
+                <p className="mt-1.5 text-sm text-muted">
                   {query.data.data.pickupCity} → {query.data.data.dropoffCity} ·{' '}
-                  {query.data.data.packageCount} package(s) · {query.data.data.serviceType}
+                  {query.data.data.packageCount} package(s) ·{' '}
+                  {formatMilestone(query.data.data.serviceType)}
                 </p>
               </div>
               <StatusBadge status={query.data.data.status} />
             </div>
 
             <div>
-              <h2 className="mb-4 font-display text-base font-semibold text-orbit-navy">
-                Milestone Timeline
+              <h2 className="mb-4 font-display text-base font-bold text-orbit-navy">
+                Delivery Milestones
               </h2>
               <Timeline
                 items={query.data.data.statusEvents.map((evt, idx) => ({
                   id: `${evt.toStatus}-${idx}`,
-                  title: evt.toStatus.replaceAll('_', ' '),
+                  title: formatMilestone(evt.toStatus),
                   timestamp: formatDateTime(evt.createdAt),
                   tone: evt.toStatus === 'DELIVERED' ? 'success' : 'default',
                 }))}
               />
             </div>
 
-            <p className="rounded-md bg-canvas px-3 py-2 text-xs text-muted">
-              Privacy notice: Public tracking hides full street addresses, contact numbers, and
-              driver details. Sign in to view your full shipment record.
-            </p>
+            <div className="flex items-start gap-2.5 rounded-xl bg-canvas px-4 py-3 text-xs text-muted">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-text" />
+              <p>
+                For your privacy, public tracking hides full street addresses, contact numbers, and
+                driver details. Sign in to view your complete shipment record.
+              </p>
+            </div>
           </Card>
         )}
       </main>

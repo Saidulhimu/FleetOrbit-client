@@ -22,8 +22,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Fleet Orbit — Vehicle & Delivery Management System',
-  description: 'Every load, in its right orbit. Capacity-aware fleet dispatch and shipment tracking.',
+  title: 'Fleet Orbit — Reliable Freight & Delivery Across Bangladesh',
+  description:
+    'Every load, in its right orbit. Modern commercial freight, express delivery, transparent BDT pricing, and verified handover across Bangladesh.',
 };
 
 export default function RootLayout({

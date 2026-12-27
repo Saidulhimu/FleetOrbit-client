@@ -1,101 +1,137 @@
 import Link from 'next/link';
 import {
   ArrowRight,
+  Building2,
   CheckCircle2,
   ClipboardCheck,
-  Database,
-  Kanban,
-  KeyRound,
-  Lock,
+  Clock,
+  FileCheck2,
+  Headphones,
+  MapPin,
   Package,
-  Shield,
+  Quote,
   ShieldCheck,
-  Smartphone,
-  Sparkles,
+  Star,
   Truck,
-  Users,
+  Wallet,
   Waypoints,
-  Wrench,
-  XCircle,
 } from 'lucide-react';
 import { PublicFooter, PublicHeader } from '@/components/layout/public-shell';
 import { HeroCarousel } from '@/components/home/hero-carousel';
-import { FaqAccordion, OrbitRingPreview } from '@/components/home/interactive-sections';
+import {
+  ControlRoomWidget,
+  FaqAccordion,
+  ServiceMarquee,
+} from '@/components/home/interactive-sections';
 
-const capabilityHighlights = [
-  { icon: Database, label: 'Integer Precision', value: 'g · ml · paisa' },
-  { icon: Lock, label: 'Concurrency Safety', value: 'FOR UPDATE + Unique Indexes' },
-  { icon: Users, label: 'Role Workspaces', value: '5 Scoped Portals' },
-  { icon: KeyRound, label: 'Delivery Proof', value: '6-Digit OTP + Evidence' },
+const WHY_ITEMS = [
+  {
+    icon: ShieldCheck,
+    title: 'Zero Overloading Risk',
+    body: 'Every consignment is matched to a vehicle with verified weight and space headroom so goods arrive intact.',
+  },
+  {
+    icon: Clock,
+    title: 'Predictable Turnarounds',
+    body: 'Fixed departure schedules and dedicated express lanes keep your supply chain moving on time, every week.',
+  },
+  {
+    icon: Wallet,
+    title: 'Locked BDT Pricing',
+    body: 'Know the full cost upfront before you book — no unexpected fuel add-ons, hidden handling fees, or billing surprises.',
+  },
+  {
+    icon: ClipboardCheck,
+    title: 'Verified Delivery Proof',
+    body: 'One-time passcode handover paired with digital photo or signature proof closes every shipment with certainty.',
+  },
+  {
+    icon: MapPin,
+    title: 'Nationwide Reach',
+    body: 'Connected regional hubs link Dhaka, Chattogram, Sylhet, and all 64 districts under one accountable network.',
+  },
+  {
+    icon: Headphones,
+    title: 'Dedicated Operations Desk',
+    body: 'Real logistics coordinators monitor every active route and step in quickly whenever schedules shift.',
+  },
 ];
 
-const steps = [
+const LIFECYCLE_STEPS = [
   {
     num: '01',
-    title: 'Book & Quote',
-    body: 'Customers submit pickup/drop-off points, weight (kg), and volume (L) to receive a server-calculated BDT quote snapshot.',
+    title: 'Book & Lock Rate',
+    body: 'Enter pickup, destination, and cargo size to receive an instant, locked quote in BDT.',
     icon: Package,
   },
   {
     num: '02',
-    title: 'Dispatch & Lock',
-    body: 'Dispatchers validate payload, cargo volume, licence expiry, and maintenance locks atomically inside the 3-column board.',
-    icon: Kanban,
+    title: 'Smart Dispatch',
+    body: 'Our coordinators assign a safety-checked vehicle and licensed driver matched to your load.',
+    icon: Truck,
   },
   {
     num: '03',
-    title: 'Track & Execute',
-    body: 'Drivers advance trip milestones on mobile with honest GPS vs SIMULATED source labels and privacy-gated customer tracking.',
+    title: 'Live Transit Updates',
+    body: 'Follow clear shipment milestones from pickup to regional transit right inside your account.',
     icon: Waypoints,
   },
   {
     num: '04',
-    title: 'Verify & Settle',
-    body: '6-digit hashed OTP plus photo or signature proof confirms delivery, unlocking immutable invoices and payment settlement.',
-    icon: ClipboardCheck,
+    title: 'Verified Handover',
+    body: 'Recipient confirms delivery with a secure passcode and digital proof of receipt.',
+    icon: ShieldCheck,
+  },
+  {
+    num: '05',
+    title: 'Invoice & Settlement',
+    body: 'Download itemized digital invoices and track online or Cash on Delivery settlements effortlessly.',
+    icon: FileCheck2,
   },
 ];
 
-const roleCards = [
-  {
-    role: 'Admin',
-    icon: Shield,
-    accent: 'text-signal-orange',
-    summary: 'System ownership, staff invitations, BDT rate configuration, refunds, audit logs, and verified revenue reporting.',
-  },
-  {
-    role: 'Dispatcher',
-    icon: Kanban,
-    accent: 'text-teal-700',
-    summary: '3-column command center for unassigned queues, capacity checking, atomic trip assignments, live map, and exceptions.',
-  },
-  {
-    role: 'Fleet Manager',
-    icon: Wrench,
-    accent: 'text-amber-700',
-    summary: 'Vehicle registry, legal document expiry tracking, driver licence rules, and inspection-gated maintenance releases.',
-  },
-  {
-    role: 'Driver',
-    icon: Smartphone,
-    accent: 'text-emerald-700',
-    summary: 'Mobile-first trip acceptance, ordered stops, foreground GPS sharing, OTP/e-POD capture, and breakdown reporting.',
-  },
-  {
-    role: 'Customer',
-    icon: Package,
-    accent: 'text-orbit-navy',
-    summary: 'Guided booking wizard, instant server quote, COD or SSLCommerz tracking, privacy-safe last-mile map, and invoices.',
-  },
+const HUBS = [
+  { city: 'Dhaka Central', role: 'National HQ & Primary Hub', routes: '18 Daily Departures', active: true },
+  { city: 'Chattogram Port', role: 'Commercial & Port Corridor', routes: '12 Daily Departures', active: true },
+  { city: 'Sylhet', role: 'Northeast Distribution Hub', routes: '6 Daily Departures', active: true },
+  { city: 'Rajshahi', role: 'Northwest Freight Station', routes: '6 Daily Departures', active: true },
+  { city: 'Khulna', role: 'Southwest Logistics Center', routes: '5 Daily Departures', active: true },
+  { city: 'Rangpur', role: 'Northern Regional Depot', routes: '4 Daily Departures', active: true },
+  { city: 'Barishal', role: 'Southern River-Belt Link', routes: '4 Daily Departures', active: true },
+  { city: 'Mymensingh', role: 'Central-North Cross-Dock', routes: '5 Daily Departures', active: true },
 ];
 
-const comparisonRows = [
-  { area: 'Vehicle Overloading', manual: 'Guessed in spreadsheets or phone calls', orbit: 'Blocked in PostgreSQL transaction (1g/1ml exact)' },
-  { area: 'Double-Booking', manual: 'Same driver/truck assigned twice accidentally', orbit: 'Partial unique DB indexes prevent collisions' },
-  { area: 'Delivery Disputes', manual: 'Verbal confirmation with zero proof', orbit: 'Hashed 6-digit OTP + photo/signature evidence' },
-  { area: 'Maintenance Safety', manual: 'Unsafe vehicle dispatched by mistake', orbit: 'IN_MAINTENANCE lock until inspection release' },
-  { area: 'Payment Verification', manual: 'Browser redirect trusted blindly', orbit: 'Cookie-less idempotent server-to-server IPN' },
-  { area: 'Customer Privacy', manual: 'Full route/phone shared in group chats', orbit: 'Public tracking hides PII; last-mile GPS gate' },
+const INDUSTRIES = [
+  'RMG & Apparel',
+  'FMCG & Retail',
+  'Pharmaceuticals',
+  'Electronics & Appliances',
+  'Industrial Hardware',
+  'E-Commerce Fulfillment',
+];
+
+const TESTIMONIALS = [
+  {
+    quote:
+      'Switching our Dhaka-to-Chattogram factory dispatches to Fleet Orbit cut delayed deliveries dramatically. We finally know exact costs before every truck leaves the gate.',
+    name: 'Kamrul Islam',
+    role: 'Supply Chain Head, Meghna Knitwear',
+    location: 'Gazipur',
+  },
+  {
+    quote:
+      'Verified OTP handover with digital receipts completely eliminated delivery disputes with our regional distributors. Our finance team reconciles invoices in half the time.',
+    name: 'Nusrat Jahan',
+    role: 'Operations Manager, Delta Consumer Goods',
+    location: 'Dhaka',
+  },
+  {
+    quote:
+      'Their express vans and responsive dispatch desk have become essential whenever urgent medical supplies need to reach Sylhet or Khulna overnight.',
+    name: 'Dr. Tanvir Ahmed',
+    role: 'Logistics Director, Beacon Care Pharma',
+    location: 'Chattogram',
+  },
 ];
 
 export default function LandingPage() {
@@ -104,255 +140,341 @@ export default function LandingPage() {
       <PublicHeader />
 
       <main>
-        {/* Full-bleed Hero Image Carousel */}
+        {/* 1. Hero Banner Carousel */}
         <HeroCarousel />
 
-        {/* Architectural Capabilities Strip */}
-        <section className="border-b border-border-subtle bg-surface">
-          <div className="mx-auto grid max-w-7xl divide-y divide-border-subtle px-4 sm:grid-cols-2 sm:divide-y-0 sm:px-6 lg:grid-cols-4 lg:divide-x">
-            {capabilityHighlights.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.label} className="flex items-center gap-3.5 py-5 lg:px-6 lg:first:pl-0">
-                  <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orbit-navy/5 text-orbit-navy">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-muted">{item.label}</p>
-                    <p className="font-mono text-xs font-bold text-orbit-navy">{item.value}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        {/* 2. Services Marquee */}
+        <ServiceMarquee />
 
-        {/* How It Works */}
-        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-electric-blue">
-              End-to-End Lifecycle
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-orbit-navy">
-              How Fleet Orbit runs every shipment
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-              Connected operational state machines keep customer bookings, dispatch planning, fleet
-              readiness, and payment ledgers strictly in sync.
-            </p>
-          </div>
+        {/* 3. Our Company (Image-based Split Section) */}
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="relative lg:col-span-6">
+              <div className="overflow-hidden rounded-2xl border border-border-subtle shadow-xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/our-company.jpg"
+                  alt="Fleet Orbit regional logistics hub with white and navy trucks at golden hour"
+                  className="aspect-[16/11] w-full object-cover"
+                />
+              </div>
+              <div className="absolute -right-3 -bottom-5 rounded-xl border border-border-subtle bg-surface px-5 py-4 shadow-lg sm:right-6">
+                <p className="font-display text-3xl font-bold text-orbit-navy">98.6%</p>
+                <p className="text-xs font-medium text-muted">On-time delivery across core hubs</p>
+              </div>
+            </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((step) => {
-              const Icon = step.icon;
-              return (
-                <div
-                  key={step.num}
-                  className="group rounded-xl border border-border-subtle bg-surface p-6 transition-all hover:-translate-y-0.5 hover:border-orbit-navy/30 hover:shadow-md"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-signal-orange">STEP {step.num}</span>
-                    <Icon className="h-5 w-5 text-orbit-navy/70 transition-colors group-hover:text-signal-orange" />
-                  </div>
-                  <h3 className="mt-4 font-display text-lg font-semibold text-orbit-navy">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{step.body}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Interactive Orbit Ring Showcase */}
-        <section className="border-y border-border-subtle bg-slate-100/70 py-20">
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-5">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-electric-blue">
-                Signature Control-Room Widget
+            <div className="space-y-6 lg:col-span-6">
+              <p className="text-xs font-semibold uppercase tracking-widest text-electric-blue">
+                Our Company
               </p>
-              <h2 className="font-display text-3xl font-bold tracking-tight text-orbit-navy">
-                Stop overloading before the engine starts.
+              <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-orbit-navy sm:text-4xl">
+                Modern logistics built on reliability, safety, and transparent pricing.
               </h2>
               <p className="text-sm leading-relaxed text-muted sm:text-base">
-                The <strong>OrbitRing</strong> pairs payload weight (outer ring) and cargo volume
-                (inner ring) at a glance. Drag the sliders to preview how our backend responds when
-                either threshold exceeds 100%.
+                Fleet Orbit operates a dedicated fleet and coordinated hub network across
+                Bangladesh. We help manufacturers, retailers, and growing businesses replace
+                uncertain phone-based shipping with predictable schedules, careful cargo handling,
+                and clear accountability from pickup to delivery.
               </p>
-              <ul className="space-y-2 pt-2 text-sm text-ink">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-status-success" />
-                  Emerald below 80% · Amber 80–100% · Crimson above 100%
-                </li>
-                <li className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-teal-700" />
-                  UI gauge is advisory — backend always returns <code>422</code> on overflow
-                </li>
-              </ul>
-            </div>
-            <div className="lg:col-span-7">
-              <OrbitRingPreview />
+
+              <div className="grid grid-cols-2 gap-4 pt-2 sm:grid-cols-3">
+                <div className="rounded-xl border border-border-subtle bg-surface p-4">
+                  <p className="font-display text-2xl font-bold text-orbit-navy">8 Hubs</p>
+                  <p className="mt-0.5 text-xs text-muted">Major Divisions</p>
+                </div>
+                <div className="rounded-xl border border-border-subtle bg-surface p-4">
+                  <p className="font-display text-2xl font-bold text-orbit-navy">64</p>
+                  <p className="mt-0.5 text-xs text-muted">Districts Covered</p>
+                </div>
+                <div className="col-span-2 rounded-xl border border-border-subtle bg-surface p-4 sm:col-span-1">
+                  <p className="font-display text-2xl font-bold text-emerald-text">100%</p>
+                  <p className="mt-0.5 text-xs text-muted">Verified Handover</p>
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-2 rounded-lg bg-orbit-navy px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-orbit-navy-soft"
+                >
+                  Learn More About Us
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 5 Role-Scoped Workspaces */}
-        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        {/* 4. Why Fleet Orbit */}
+        <section className="border-y border-border-subtle bg-surface py-20 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-semibold uppercase tracking-widest text-electric-blue">
+                Why Fleet Orbit
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-orbit-navy sm:text-4xl">
+                Built to take the guesswork out of commercial delivery
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+                Every detail of our operation is designed to protect your cargo, your schedule, and
+                your bottom line.
+              </p>
+            </div>
+
+            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {WHY_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <article
+                    key={item.title}
+                    className="group rounded-2xl border border-border-subtle bg-canvas/60 p-7 transition-all hover:-translate-y-0.5 hover:border-electric-blue/30 hover:bg-surface hover:shadow-lg"
+                  >
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-orbit-navy text-white transition-colors group-hover:bg-electric-blue">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="mt-5 font-display text-lg font-bold text-orbit-navy">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 5. End-to-End Lifecycle */}
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-electric-blue">
-                Role-Based Architecture
+              <p className="text-xs font-semibold uppercase tracking-widest text-electric-blue">
+                End-to-End Lifecycle
               </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-orbit-navy">
-                One platform, five purpose-built workspaces
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-orbit-navy sm:text-4xl">
+                How every shipment moves with us
               </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+                Five clear, accountable stages from the moment you request a quote to final proof of
+                delivery.
+              </p>
             </div>
             <Link
-              href="/login"
+              href="/services"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-electric-blue hover:underline"
             >
-              Sign in to explore
+              Explore all services
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-            {roleCards.map((item) => {
-              const Icon = item.icon;
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+            {LIFECYCLE_STEPS.map((step) => {
+              const Icon = step.icon;
               return (
-                <article
-                  key={item.role}
-                  className="flex flex-col rounded-xl border border-border-subtle bg-surface p-5 transition-shadow hover:shadow-md"
+                <div
+                  key={step.num}
+                  className="relative flex flex-col rounded-2xl border border-border-subtle bg-surface p-6 transition-all hover:border-orbit-navy/25 hover:shadow-md"
                 >
-                  <div className={`inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 ${item.accent}`}>
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold text-signal-orange">
+                      STEP {step.num}
+                    </span>
+                    <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-orbit-navy">
+                      <Icon className="h-4 w-4" />
+                    </div>
                   </div>
-                  <h3 className="mt-4 font-display text-base font-bold text-orbit-navy">{item.role}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-muted">{item.summary}</p>
-                </article>
+                  <h3 className="mt-5 font-display text-base font-bold text-orbit-navy">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-muted">{step.body}</p>
+                </div>
               );
             })}
           </div>
         </section>
 
-        {/* Comparison Table: Spreadsheets vs Fleet Orbit */}
-        <section className="border-y border-border-subtle bg-surface py-20">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6">
-            <div className="text-center">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-electric-blue">
-                Operational Impact
-              </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-orbit-navy">
-                Why teams move beyond spreadsheets
-              </h2>
-            </div>
-
-            <div className="mt-10 overflow-x-auto rounded-xl border border-border-subtle">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-orbit-navy text-xs uppercase tracking-wider text-white">
-                  <tr>
-                    <th className="px-5 py-3.5">Operation</th>
-                    <th className="px-5 py-3.5">Manual Coordination</th>
-                    <th className="px-5 py-3.5">Fleet Orbit Control Room</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border-subtle bg-surface">
-                  {comparisonRows.map((row) => (
-                    <tr key={row.area} className="hover:bg-slate-50">
-                      <td className="px-5 py-3.5 font-semibold text-orbit-navy">{row.area}</td>
-                      <td className="px-5 py-3.5 text-muted">
-                        <span className="inline-flex items-center gap-1.5">
-                          <XCircle className="h-4 w-4 shrink-0 text-status-danger/80" />
-                          {row.manual}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3.5 font-medium text-ink">
-                        <span className="inline-flex items-center gap-1.5">
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-status-success" />
-                          {row.orbit}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        {/* OrbitAI Highlight Banner */}
-        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-          <div className="relative overflow-hidden rounded-2xl bg-orbit-navy px-6 py-12 text-white sm:px-12">
-            <div className="relative z-10 grid items-center gap-8 lg:grid-cols-3">
-              <div className="lg:col-span-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs text-orbit-accent">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  OrbitAI Assistant · Human-in-the-Loop
-                </span>
-                <h2 className="mt-4 font-display text-3xl font-bold">
-                  AI recommendations that never bypass your rules.
-                </h2>
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                  OrbitAI reads strictly role-scoped operational context and prepares deterministic
-                  load proposals powered by Gemini. Every mutation still requires explicit human
-                  confirmation and full transactional validation.
+        {/* 6. Client Footprint */}
+        <section className="border-y border-border-subtle bg-surface py-20 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid items-start gap-12 lg:grid-cols-12">
+              <div className="space-y-5 lg:col-span-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-electric-blue">
+                  Client Footprint
                 </p>
+                <h2 className="font-display text-3xl font-bold tracking-tight text-orbit-navy sm:text-4xl">
+                  Connecting key industrial and commercial corridors across Bangladesh
+                </h2>
+                <p className="text-sm leading-relaxed text-muted sm:text-base">
+                  Whether you are moving factory pallets out of Gazipur, port cargo from
+                  Chattogram, or daily retail stock across divisions, our network stays on rhythm.
+                </p>
+
+                <div className="pt-2">
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">
+                    Industries We Serve
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {INDUSTRIES.map((industry) => (
+                      <span
+                        key={industry}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-canvas px-3.5 py-1.5 text-xs font-medium text-orbit-navy"
+                      >
+                        <Building2 className="h-3 w-3 text-electric-blue" />
+                        {industry}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-3 lg:justify-end">
-                <Link
-                  href="/register"
-                  className="inline-flex items-center gap-2 rounded-md bg-electric-blue px-6 py-3 text-sm font-semibold text-white hover:bg-electric-blue-hover"
-                >
-                  Create Customer Account
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/pricing"
-                  className="inline-flex items-center gap-2 rounded-md border border-white/25 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10"
-                >
-                  View BDT Pricing
-                </Link>
+
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:col-span-7">
+                {HUBS.map((hub) => (
+                  <div
+                    key={hub.city}
+                    className="flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-canvas/70 p-4 transition-colors hover:border-electric-blue/30 hover:bg-surface"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-text">
+                        <MapPin className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <h3 className="font-display text-sm font-bold text-orbit-navy">{hub.city}</h3>
+                        <p className="text-xs text-muted">{hub.role}</p>
+                        <p className="mt-1.5 font-mono text-[11px] font-semibold text-electric-blue">
+                          {hub.routes}
+                        </p>
+                      </div>
+                    </div>
+                    {hub.active && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-text">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-live" />
+                        Active
+                      </span>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </section>
 
-        {/* FAQ */}
-        <section className="mx-auto max-w-4xl px-4 pb-20 sm:px-6">
-          <div className="mb-8 text-center">
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-electric-blue">
-              Frequently Asked Questions
+        {/* 7. Signature Control-Room Widget */}
+        <section className="fo-bg-grid-light bg-orbit-navy py-20 text-white lg:py-24">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <div className="space-y-5 lg:col-span-5">
+              <p className="text-xs font-semibold uppercase tracking-widest text-emerald-live">
+                Signature Control-Room Widget
+              </p>
+              <h2 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+                Precision load balancing before every departure.
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+                Every vehicle in our fleet is checked for both weight and cargo space before a trip
+                begins. Try the interactive load meter to see how we protect your shipment from
+                overloading and delays.
+              </p>
+              <ul className="space-y-2.5 pt-2 text-sm text-slate-200">
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-live" />
+                  Green below 80% · Amber near full · Red stops unsafe loading
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-live" />
+                  Reduces transit damage and keeps delivery windows reliable
+                </li>
+              </ul>
+            </div>
+
+            <div className="lg:col-span-7">
+              <ControlRoomWidget />
+            </div>
+          </div>
+        </section>
+
+        {/* 8. Customer Reviews */}
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-semibold uppercase tracking-widest text-electric-blue">
+              Customer Reviews
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-orbit-navy">
-              Clear answers before you ship
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-orbit-navy sm:text-4xl">
+              Trusted by operations teams across industries
             </h2>
           </div>
-          <FaqAccordion />
+
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {TESTIMONIALS.map((t) => (
+              <article
+                key={t.name}
+                className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface p-7 shadow-sm transition-shadow hover:shadow-md"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex gap-0.5 text-amber-500" aria-label="5 out of 5 stars">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star key={i} className="h-4 w-4 fill-current" />
+                      ))}
+                    </div>
+                    <Quote className="h-6 w-6 text-slate-200" />
+                  </div>
+                  <p className="mt-5 text-sm leading-relaxed text-ink">“{t.quote}”</p>
+                </div>
+
+                <div className="mt-6 border-t border-border-subtle pt-4">
+                  <p className="font-display text-sm font-bold text-orbit-navy">{t.name}</p>
+                  <p className="text-xs text-muted">
+                    {t.role} · {t.location}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
 
-        {/* Bottom CTA */}
-        <section className="border-t border-border-subtle bg-surface py-16">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-4 sm:px-6">
-            <div>
-              <h2 className="font-display text-2xl font-bold text-orbit-navy">
-                Ready to move cargo with complete accountability?
+        {/* 9. FAQ */}
+        <section className="border-t border-border-subtle bg-surface py-20">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
+            <div className="mb-10 text-center">
+              <p className="text-xs font-semibold uppercase tracking-widest text-electric-blue">
+                Frequently Asked Questions
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-bold text-orbit-navy">
+                Clear answers before you ship
               </h2>
-              <p className="mt-1 text-sm text-muted">
-                Start booking in BDT or track an existing shipment with your opaque tracking code.
+            </div>
+            <FaqAccordion />
+          </div>
+        </section>
+
+        {/* 10. Bottom CTA */}
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-3xl bg-orbit-navy px-6 py-14 text-white shadow-xl sm:px-12 lg:flex lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-widest text-emerald-live">
+                Ready When You Are
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">
+                Move your next shipment with total confidence.
+              </h2>
+              <p className="mt-3 text-sm text-slate-300 sm:text-base">
+                Create a free customer account to calculate instant BDT rates and schedule your
+                first pickup today.
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/track"
-                className="inline-flex items-center gap-2 rounded-md border border-border-subtle bg-canvas px-5 py-2.5 text-sm font-semibold text-orbit-navy hover:bg-slate-200"
-              >
-                <Truck className="h-4 w-4" />
-                Track Shipment
-              </Link>
+            <div className="mt-8 flex flex-wrap gap-3 lg:mt-0">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-md bg-electric-blue px-5 py-2.5 text-sm font-semibold text-white hover:bg-electric-blue-hover"
+                className="inline-flex items-center gap-2 rounded-lg bg-electric-blue px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-electric-blue-hover"
               >
-                Book Now
+                Book Shipment
                 <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+              >
+                Talk to Operations
               </Link>
             </div>
           </div>

@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
-/* Fleet Orbit Balanced Enterprise Design Tokens
- * - Navy (#0B1B33): Reliability, headers, sidebar, authority
- * - Electric Blue (#2563EB): Primary CTAs, technology-driven focus
- * - Emerald Green (#10B981 / #059669): Success, live activity, healthy capacity
- * - Signal Orange (#EA580C / #C2410C): Urgent actions, warnings, alerts
+/* Fleet Orbit Brand Design Tokens
+ * - Navy (#0B1B33): Authority, reliability, headers, contrast bands
+ * - Electric Blue (#2563EB): Primary CTAs, active highlights
+ * - Emerald Green (#10B981 / #047857): Verified delivery, live operations, healthy load
+ * - Signal Orange (#EA580C / #C2410C): Priority accents, subtle highlights
  */
 @theme inline {
   --color-orbit-navy: #0b1b33;
@@ -31,9 +31,48 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+@keyframes fo-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.fo-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: fo-marquee 34s linear infinite;
+}
+
+.fo-marquee-wrapper:hover .fo-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fo-marquee-track {
+    animation: none;
+  }
+}
+
+.fo-bg-grid {
+  background-image: radial-gradient(rgba(11, 27, 51, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.fo-bg-grid-light {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 26px 26px;
 }
