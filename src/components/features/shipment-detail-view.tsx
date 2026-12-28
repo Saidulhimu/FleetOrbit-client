@@ -9,7 +9,9 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { PageHeader, Timeline } from '@/components/ui/telemetry';
 import { useToast } from '@/components/ui/toast';
 import { apiRequest } from '@/lib/api-client';
+import { getErrorMessage } from '@/lib/errors';
 import { formatBdtFromPaisa, formatVolumeFromMl, formatWeightFromGrams } from '@/lib/format';
+import { queryKeys } from '@/lib/query-keys';
 import { formatDateTime } from '@/lib/utils';
 import type { ShipmentRecord } from '@/types/domain';
 
@@ -50,14 +52,20 @@ export function ShipmentDetailView({
         method: 'POST',
         body: { reason: cancelReason.trim() },
       });
-      await queryClient.invalidateQueries({ queryKey: ['shipment', shipmentId] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.shipments.detail(shipmentId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.shipments.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.shipments.unassigned }),
+        queryClient.invalidateQueries({ queryKey: ['reports-overview'] }),
+        queryClient.invalidateQueries({ queryKey: ['reports-operations'] }),
+      ]);
       pushToast({ variant: 'success', title: 'Shipment cancelled' });
       setCancelReason('');
     } catch (error) {
       pushToast({
         variant: 'error',
         title: 'Cancellation failed',
-        description: error instanceof Error ? error.message : 'Unable to cancel.',
+        description: getErrorMessage(error, 'Unable to cancel.'),
       });
     } finally {
       setCancelling(false);

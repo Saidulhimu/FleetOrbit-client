@@ -7,6 +7,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { PageHeader } from '@/components/ui/telemetry';
 import { useToast } from '@/components/ui/toast';
 import { apiRequest } from '@/lib/api-client';
+import { getErrorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/utils';
 
 interface ExceptionRow {
@@ -34,10 +35,13 @@ export default function DispatchExceptionsPage() {
         method: 'PATCH',
         body: { status: 'RESOLVED', resolution: 'Reviewed and resolved by dispatch' },
       });
-      await queryClient.invalidateQueries({ queryKey: ['exceptions'] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['exceptions'] }),
+        queryClient.invalidateQueries({ queryKey: ['reports-overview'] }),
+      ]);
       pushToast({ variant: 'success', title: 'Exception resolved' });
     } catch (error) {
-      pushToast({ variant: 'error', title: 'Failed', description: error instanceof Error ? error.message : 'Error' });
+      pushToast({ variant: 'error', title: 'Failed', description: getErrorMessage(error) });
     }
   }
 
@@ -45,7 +49,7 @@ export default function DispatchExceptionsPage() {
     <div className="space-y-5">
       <PageHeader title="Operational Exceptions" description="Breakdowns, delays, and failed-delivery alerts reported from the field." />
       {query.isLoading && <PageSkeleton />}
-      {query.isError && <ErrorState message={query.error.message} />}
+      {query.isError && <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />}
       {query.data && query.data.data.length === 0 && <EmptyState title="No exceptions" description="Open field issues will appear here." />}
       <div className="space-y-3">
         {(query.data?.data ?? []).map((ex) => (

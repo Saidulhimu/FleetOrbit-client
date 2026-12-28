@@ -7,6 +7,8 @@ import { ErrorState, PageSkeleton } from '@/components/ui/states';
 import { PageHeader } from '@/components/ui/telemetry';
 import { useToast } from '@/components/ui/toast';
 import { apiRequest } from '@/lib/api-client';
+import { getErrorMessage } from '@/lib/errors';
+import { queryKeys } from '@/lib/query-keys';
 import { ROLE_LABELS, type AuthUser } from '@/types/domain';
 
 export default function AdminUsersPage() {
@@ -23,10 +25,14 @@ export default function AdminUsersPage() {
         method: 'PATCH',
         body: { isActive: !user.isActive, reason: user.isActive ? 'Suspended by admin' : 'Reactivated by admin' },
       });
-      await queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['admin-users'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.drivers.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.drivers.eligibleAll }),
+      ]);
       pushToast({ variant: 'success', title: `Updated ${user.email}` });
     } catch (error) {
-      pushToast({ variant: 'error', title: 'Update failed', description: error instanceof Error ? error.message : 'Error' });
+      pushToast({ variant: 'error', title: 'Update failed', description: getErrorMessage(error) });
     }
   }
 

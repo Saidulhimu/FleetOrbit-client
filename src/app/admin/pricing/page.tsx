@@ -7,7 +7,9 @@ import { ErrorState, PageSkeleton } from '@/components/ui/states';
 import { PageHeader } from '@/components/ui/telemetry';
 import { useToast } from '@/components/ui/toast';
 import { apiRequest } from '@/lib/api-client';
+import { getErrorMessage } from '@/lib/errors';
 import { formatBdtFromPaisa } from '@/lib/format';
+import { queryKeys } from '@/lib/query-keys';
 
 interface PricingRow {
   id: string;
@@ -41,10 +43,13 @@ export default function AdminPricingPage() {
         method: 'POST',
         body: { name, serviceType, baseFeePaisa, perKmPaisa, perKgPaisa, dimDivisorMl: 5 },
       });
-      await queryClient.invalidateQueries({ queryKey: ['pricing-rates'] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['pricing-rates'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.pricing.public }),
+      ]);
       pushToast({ variant: 'success', title: 'New pricing rate activated (historical snapshots preserved)' });
     } catch (error) {
-      pushToast({ variant: 'error', title: 'Save failed', description: error instanceof Error ? error.message : 'Error' });
+      pushToast({ variant: 'error', title: 'Save failed', description: getErrorMessage(error) });
     }
   }
 
@@ -67,7 +72,7 @@ export default function AdminPricingPage() {
         </form>
       </Card>
       {query.isLoading && <PageSkeleton />}
-      {query.isError && <ErrorState message={query.error.message} />}
+      {query.isError && <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />}
       {query.data && (
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-left text-sm">

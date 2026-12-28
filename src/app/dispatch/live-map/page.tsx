@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/primitives';
 import { MapPanel } from '@/components/ui/map-panel';
@@ -32,24 +33,30 @@ export default function DispatchLiveMapPage() {
     refetchInterval: 15_000,
   });
 
+  const rows = useMemo(() => query.data?.data ?? [], [query.data]);
+  const markers = useMemo(
+    () =>
+      rows.flatMap((row) => {
+        const loc = row.latestLocation;
+        if (!loc) return [];
+        const color: 'orange' | 'red' | 'teal' =
+          loc.source === 'SIMULATED' ? 'orange' : loc.stale ? 'red' : 'teal';
+        return [
+          {
+            id: row.tripId,
+            label: `${row.tripCode} (${row.vehicle?.regNo ?? 'N/A'})`,
+            sublabel: `${loc.source} · ${row.driverName ?? 'Driver'}`,
+            lat: loc.lat,
+            lng: loc.lng,
+            color,
+          },
+        ];
+      }),
+    [rows],
+  );
+
   if (query.isLoading) return <PageSkeleton />;
   if (query.isError) return <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />;
-
-  const rows = query.data?.data ?? [];
-  const markers = rows
-    .filter((row) => row.latestLocation !== null)
-    .map((row) => ({
-      id: row.tripId,
-      label: `${row.tripCode} (${row.vehicle?.regNo ?? 'N/A'})`,
-      sublabel: `${row.latestLocation!.source} · ${row.driverName ?? 'Driver'}`,
-      lat: row.latestLocation!.lat,
-      lng: row.latestLocation!.lng,
-      color: (row.latestLocation!.source === 'SIMULATED'
-        ? 'orange'
-        : row.latestLocation!.stale
-          ? 'red'
-          : 'teal') as 'orange' | 'red' | 'teal',
-    }));
 
   return (
     <div className="space-y-6">

@@ -1,6 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/primitives';
 import { MapPanel } from '@/components/ui/map-panel';
@@ -36,9 +37,25 @@ export default function CustomerTrackingPage() {
     refetchInterval: 15_000,
   });
 
+  const data = query.data?.data;
+  const markers = useMemo(() => {
+    if (!data?.locationVisible || !data.latestLocation) return [];
+    return [
+      {
+        id: data.trackingCode,
+        label: data.trackingCode,
+        sublabel: data.latestLocation.source,
+        lat: data.latestLocation.lat,
+        lng: data.latestLocation.lng,
+        color: (data.latestLocation.source === 'SIMULATED' ? 'orange' : 'teal') as
+          | 'orange'
+          | 'teal',
+      },
+    ];
+  }, [data]);
+
   if (query.isLoading) return <PageSkeleton />;
   if (query.isError) return <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />;
-  const data = query.data?.data;
   if (!data) return null;
 
   return (
@@ -56,18 +73,7 @@ export default function CustomerTrackingPage() {
             stale={data.latestLocation.stale}
             recordedAt={data.latestLocation.recordedAt}
           />
-          <MapPanel
-            markers={[
-              {
-                id: data.trackingCode,
-                label: data.trackingCode,
-                sublabel: data.latestLocation.source,
-                lat: data.latestLocation.lat,
-                lng: data.latestLocation.lng,
-                color: data.latestLocation.source === 'SIMULATED' ? 'orange' : 'teal',
-              },
-            ]}
-          />
+          <MapPanel markers={markers} />
         </div>
       ) : (
         <Card>

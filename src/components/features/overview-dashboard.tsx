@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Bar,
@@ -49,6 +50,24 @@ export function OverviewDashboard({
     queryFn: () => apiRequest<OperationsPayload>('/reports/operations'),
   });
 
+  const shipmentChartData = useMemo(
+    () =>
+      (ops.data?.data.shipmentsByStatus ?? []).map((row) => ({
+        ...row,
+        label: row.status.replaceAll('_', ' '),
+      })),
+    [ops.data],
+  );
+
+  const tripChartData = useMemo(
+    () =>
+      (ops.data?.data.tripsByStatus ?? []).map((row) => ({
+        ...row,
+        label: row.status.replaceAll('_', ' '),
+      })),
+    [ops.data],
+  );
+
   if (overview.isLoading) return <PageSkeleton />;
   if (overview.isError) {
     return <ErrorState message={overview.error.message} onRetry={() => void overview.refetch()} />;
@@ -97,20 +116,24 @@ export function OverviewDashboard({
         )}
       </div>
 
+      {ops.isError && (
+        <ErrorState message={ops.error.message} onRetry={() => void ops.refetch()} />
+      )}
+
       {ops.data && (
         <div className="grid gap-6 lg:grid-cols-2">
           <Card>
             <h2 className="mb-4 font-display text-base font-semibold text-orbit-navy">
               Shipments by Status
             </h2>
-            {ops.data.data.shipmentsByStatus.length === 0 ? (
+            {shipmentChartData.length === 0 ? (
               <p className="py-10 text-center text-sm text-muted">No shipment data recorded yet.</p>
             ) : (
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={ops.data.data.shipmentsByStatus}>
+                  <BarChart data={shipmentChartData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="status" tick={{ fontSize: 10 }} />
+                    <XAxis dataKey="label" tick={{ fontSize: 10 }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                     <Tooltip />
                     <Bar dataKey="count" fill="#0B1B33" radius={[4, 4, 0, 0]} />
@@ -124,14 +147,14 @@ export function OverviewDashboard({
             <h2 className="mb-4 font-display text-base font-semibold text-orbit-navy">
               Trips by Status
             </h2>
-            {ops.data.data.tripsByStatus.length === 0 ? (
+            {tripChartData.length === 0 ? (
               <p className="py-10 text-center text-sm text-muted">No trip data recorded yet.</p>
             ) : (
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={ops.data.data.tripsByStatus}>
+                  <BarChart data={tripChartData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="status" tick={{ fontSize: 10 }} />
+                    <XAxis dataKey="label" tick={{ fontSize: 10 }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                     <Tooltip />
                     <Bar dataKey="count" fill="#C2410C" radius={[4, 4, 0, 0]} />
