@@ -37,8 +37,20 @@ export function VehiclesListView({
           reason: nextState === 'IN_MAINTENANCE' ? 'Locked for maintenance check' : 'Cleared back to active duty',
         },
       });
-      await queryClient.invalidateQueries({ queryKey: ['vehicles'] });
-      pushToast({ variant: 'success', title: `${vehicle.regNo} updated to ${nextState}` });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['vehicles'] }),
+        queryClient.invalidateQueries({ queryKey: ['eligible-vehicles'] }),
+        queryClient.invalidateQueries({ queryKey: ['maintenance'] }),
+        queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+      ]);
+      pushToast({
+        variant: 'success',
+        title: `${vehicle.regNo} updated to ${nextState}`,
+        description:
+          nextState === 'ACTIVE'
+            ? 'Dispatchers notified — vehicle is cleared for road trips.'
+            : 'Vehicle locked out of dispatch assignments.',
+      });
     } catch (error) {
       pushToast({
         variant: 'error',

@@ -17,6 +17,17 @@ interface QuoteResponse {
   expiresAt: string;
 }
 
+const BD_CITY_PRESETS = [
+  { city: 'Dhaka', address: 'Tejgaon Industrial Area, Dhaka', lat: '23.7644', lng: '90.3917' },
+  { city: 'Chattogram', address: 'Agrabad Commercial Area, Chattogram', lat: '22.3264', lng: '91.8123' },
+  { city: 'Sylhet', address: 'Zindabazar Commercial Hub, Sylhet', lat: '24.8949', lng: '91.8687' },
+  { city: 'Rajshahi', address: 'Shaheb Bazar Hub, Rajshahi', lat: '24.3636', lng: '88.6241' },
+  { city: 'Khulna', address: 'Sonadanga Commercial Area, Khulna', lat: '22.8456', lng: '89.5403' },
+  { city: 'Rangpur', address: 'Jahaj Company Moor, Rangpur', lat: '25.7439', lng: '89.2752' },
+  { city: 'Barishal', address: 'Sadar Road Hub, Barishal', lat: '22.7010', lng: '90.3535' },
+  { city: 'Mymensingh', address: 'Ganginarpar Hub, Mymensingh', lat: '24.7471', lng: '90.4203' },
+] as const;
+
 export default function BookShipmentPage() {
   const router = useRouter();
   const { pushToast } = useToast();
@@ -105,6 +116,42 @@ export default function BookShipmentPage() {
       <form onSubmit={(e) => void submitBooking(e)} className="space-y-6">
         <Card className="grid gap-4 sm:grid-cols-2">
           <h2 className="sm:col-span-2 font-display text-base font-semibold text-orbit-navy">1. Pickup &amp; Drop-off</h2>
+          <Field label="Pickup City Preset" hint="Quickly fills coordinates">
+            <Select
+              value={pickupCity}
+              onChange={(e) => {
+                const found = BD_CITY_PRESETS.find((c) => c.city === e.target.value);
+                if (found) {
+                  setPickupCity(found.city);
+                  setPickupAddress(found.address);
+                  setPickupLat(found.lat);
+                  setPickupLng(found.lng);
+                }
+              }}
+            >
+              {BD_CITY_PRESETS.map((c) => (
+                <option key={c.city} value={c.city}>{c.city}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Drop-off City Preset" hint="Quickly fills coordinates">
+            <Select
+              value={dropoffCity}
+              onChange={(e) => {
+                const found = BD_CITY_PRESETS.find((c) => c.city === e.target.value);
+                if (found) {
+                  setDropoffCity(found.city);
+                  setDropoffAddress(found.address);
+                  setDropoffLat(found.lat);
+                  setDropoffLng(found.lng);
+                }
+              }}
+            >
+              {BD_CITY_PRESETS.map((c) => (
+                <option key={c.city} value={c.city}>{c.city}</option>
+              ))}
+            </Select>
+          </Field>
           <Field label="Pickup Address"><Input required value={pickupAddress} onChange={(e) => setPickupAddress(e.target.value)} /></Field>
           <Field label="Pickup City"><Input required value={pickupCity} onChange={(e) => setPickupCity(e.target.value)} /></Field>
           <Field label="Pickup Lat"><Input type="number" step="any" required value={pickupLat} onChange={(e) => setPickupLat(e.target.value)} className="font-mono" /></Field>

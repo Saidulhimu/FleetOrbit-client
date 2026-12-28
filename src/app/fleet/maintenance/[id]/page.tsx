@@ -18,6 +18,7 @@ export default function FleetMaintenanceDetailPage() {
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
   const [releaseNotes, setReleaseNotes] = useState('Passed post-service safety inspection');
+  const [nextServiceOdoKm, setNextServiceOdoKm] = useState('');
 
   const query = useQuery({
     queryKey: ['maintenance', id],
@@ -27,8 +28,20 @@ export default function FleetMaintenanceDetailPage() {
   async function action(path: string, body?: unknown) {
     try {
       await apiRequest(`/maintenance/${id}/${path}`, { method: 'POST', body });
-      await queryClient.invalidateQueries({ queryKey: ['maintenance', id] });
-      pushToast({ variant: 'success', title: `Maintenance updated (${path})` });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['maintenance', id] }),
+        queryClient.invalidateQueries({ queryKey: ['maintenance'] }),
+        queryClient.invalidateQueries({ queryKey: ['vehicles'] }),
+        queryClient.invalidateQueries({ queryKey: ['eligible-vehicles'] }),
+        queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+      ]);
+      pushToast({
+        variant: 'success',
+        title:
+          path === 'release-vehicle'
+            ? 'Vehicle cleared for road & Dispatchers notified!'
+            : `Maintenance updated (${path})`,
+      });
     } catch (error) {
       pushToast({ variant: 'error', title: 'Action failed', description: error instanceof Error ? error.message : 'Error' });
     }
@@ -53,8 +66,25 @@ export default function FleetMaintenanceDetailPage() {
             <Field label="Inspection Release Notes">
               <Input value={releaseNotes} onChange={(e) => setReleaseNotes(e.target.value)} />
             </Field>
-            <Button onClick={() => void action('release-vehicle', { releaseNotes })}>
-              Authorize Inspection &amp; Release Vehicle
+            <Field label="Next Service Odometer (km)" hint="Optional — clears overdue Service due label">
+              <Input
+                type="number"
+                min={1}
+                placeholder={m.vehicle ? String(m.vehicle.odometerKm + 10_000) : '78000'}
+                value={nextServiceOdoKm}
+                onChange={(e) => setNextServiceOdoKm(e.target.value)}
+                className="font-mono"
+              />
+            </Field>
+            <Button
+              onClick={() =>
+                void action('release-vehicle', {
+                  releaseNotes,
+                  ...(nextServiceOdoKm.trim() ? { nextServiceOdoKm: Number(nextServiceOdoKm) } : {}),
+                })
+              }
+            >
+              Authorize Inspection &amp; Release to Road
             </Button>
           </div>
         )}

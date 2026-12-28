@@ -86,15 +86,18 @@ export default function DispatchBoardPage() {
   async function handleDispatchAssign() {
     if (selectedShipmentIds.length === 0 || !selectedVehicleId || !selectedDriverId) return;
     setAssigning(true);
+    let createdTripId: string | null = null;
     try {
       const tripRes = await apiRequest<TripRecord>('/trips', {
         method: 'POST',
         body: { shipmentIds: selectedShipmentIds },
       });
+      createdTripId = tripRes.data.id;
       await apiRequest(`/trips/${tripRes.data.id}/assign`, {
         method: 'POST',
         body: { vehicleId: selectedVehicleId, driverId: selectedDriverId },
       });
+      createdTripId = null;
       pushToast({
         variant: 'success',
         title: `Trip ${tripRes.data.code} assigned!`,
@@ -110,6 +113,16 @@ export default function DispatchBoardPage() {
         queryClient.invalidateQueries({ queryKey: ['trips'] }),
       ]);
     } catch (error) {
+      if (createdTripId) {
+        try {
+          await apiRequest(`/trips/${createdTripId}/cancel`, {
+            method: 'POST',
+            body: { reason: 'Auto-cancelled after dispatch assignment validation failure.' },
+          });
+        } catch {
+          // Best-effort cleanup of orphan draft trip.
+        }
+      }
       pushToast({
         variant: 'error',
         title: 'Assignment blocked by server',
