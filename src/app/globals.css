@@ -51,19 +51,155 @@ body {
   }
 }
 
+@keyframes fo-kenburns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes fo-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes fo-dash-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes fo-pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes fo-hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fo-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fo-page-enter {
+  animation: fo-page-enter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .fo-marquee-track {
   display: flex;
   width: max-content;
   animation: fo-marquee 34s linear infinite;
+  will-change: transform;
 }
 
 .fo-marquee-wrapper:hover .fo-marquee-track {
   animation-play-state: paused;
 }
 
+.fo-kenburns {
+  animation: fo-kenburns 8s ease-out forwards;
+  will-change: transform;
+}
+
+.fo-float {
+  animation: fo-float 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.fo-hero-in {
+  animation: fo-hero-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fo-route-dash {
+  stroke-dasharray: 6 8;
+  animation: fo-dash-flow 1.4s linear infinite;
+}
+
+.fo-pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: currentColor;
+  animation: fo-pulse-ring 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Smooth FAQ accordion using grid-template-rows */
+.fo-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fo-accordion-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.fo-accordion-inner {
+  overflow: hidden;
+}
+
+/* Scroll reveal (GPU-composited only) */
+.fo-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.fo-reveal[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .fo-marquee-track {
+  .fo-marquee-track,
+  .fo-kenburns,
+  .fo-float,
+  .fo-hero-in,
+  .fo-page-enter,
+  .fo-route-dash,
+  .fo-pulse-dot::after {
     animation: none;
+  }
+
+  .fo-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .fo-accordion-panel {
+    transition: none;
   }
 }
 

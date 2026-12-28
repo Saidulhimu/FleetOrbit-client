@@ -53,6 +53,14 @@ const SERVICE_DESCRIPTIONS: Record<string, { label: string; blurb: string; perks
   },
 };
 
+const CORRIDOR_PRESETS = [
+  { label: 'Intra-Dhaka', km: 15 },
+  { label: 'Dhaka → Chattogram', km: 250 },
+  { label: 'Dhaka → Sylhet', km: 245 },
+  { label: 'Dhaka → Khulna', km: 215 },
+  { label: 'Dhaka → Rajshahi', km: 260 },
+];
+
 export default function PricingPage() {
   const [selectedService, setSelectedService] = useState<'STANDARD' | 'EXPRESS'>('STANDARD');
   const [distanceKm, setDistanceKm] = useState(120);
@@ -297,7 +305,26 @@ export default function PricingPage() {
               </div>
             </div>
 
-            <div className="mt-10 grid items-stretch gap-8 lg:grid-cols-12">
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-muted">Popular BD corridors:</span>
+              {CORRIDOR_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setDistanceKm(preset.km)}
+                  className={cn(
+                    'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                    distanceKm === preset.km
+                      ? 'border-electric-blue bg-blue-50 text-electric-blue'
+                      : 'border-border-subtle bg-canvas text-ink hover:border-electric-blue/40 hover:bg-surface',
+                  )}
+                >
+                  {preset.label} (~{preset.km} km)
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-6 grid items-stretch gap-8 lg:grid-cols-12">
               <div className="grid gap-6 rounded-2xl border border-border-subtle bg-canvas/60 p-6 sm:grid-cols-3 sm:p-8 lg:col-span-7">
                 <Field label="Distance (km)" hint="Approximate route length">
                   <Input

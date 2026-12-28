@@ -11,6 +11,7 @@ import {
   Target,
 } from 'lucide-react';
 import { PublicFooter, PublicHeader } from '@/components/layout/public-shell';
+import { AnimatedCounter, RevealOnScroll } from '@/components/ui/motion';
 
 const VALUES = [
   {
@@ -36,10 +37,10 @@ const VALUES = [
 ];
 
 const STATS = [
-  { value: '64', label: 'Districts Connected' },
-  { value: '8', label: 'Regional Operations Hubs' },
-  { value: '98.6%', label: 'On-Time Delivery Rate' },
-  { value: '24/7', label: 'Operations Desk Support' },
+  { target: 64, decimals: 0, suffix: '', label: 'Districts Connected' },
+  { target: 8, decimals: 0, suffix: '', label: 'Regional Operations Hubs' },
+  { target: 98.6, decimals: 1, suffix: '%', label: 'On-Time Delivery Rate' },
+  { target: 100, decimals: 0, suffix: '%', label: 'Verified OTP Handovers' },
 ];
 
 export default function AboutPage() {
@@ -78,7 +79,7 @@ export default function AboutPage() {
             {STATS.map((stat) => (
               <div key={stat.label} className="px-4 py-8 text-center">
                 <p className="font-display text-3xl font-bold text-orbit-navy sm:text-4xl">
-                  {stat.value}
+                  <AnimatedCounter target={stat.target} decimals={stat.decimals} suffix={stat.suffix} />
                 </p>
                 <p className="mt-1 text-xs font-medium text-muted sm:text-sm">{stat.label}</p>
               </div>
@@ -89,7 +90,7 @@ export default function AboutPage() {
         {/* Story Split Section */}
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="space-y-5 lg:col-span-6">
+            <RevealOnScroll className="space-y-5 lg:col-span-6">
               <p className="text-xs font-semibold uppercase tracking-widest text-electric-blue">
                 Our Story
               </p>
@@ -121,20 +122,20 @@ export default function AboutPage() {
                   Contact Our Team
                 </Link>
               </div>
-            </div>
+            </RevealOnScroll>
 
-            <div className="lg:col-span-6">
+            <RevealOnScroll delayMs={90} className="lg:col-span-6">
               <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-border-subtle shadow-xl">
                 <Image
                   src="/images/fleet-command.webp"
-                  alt="Fleet Orbit operations specialists monitoring routes"
+                  alt="Bangladeshi Fleet Orbit operations specialists reviewing routes in Dhaka office"
                   fill
                   loading="lazy"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
                 />
               </div>
-            </div>
+            </RevealOnScroll>
           </div>
         </section>
 

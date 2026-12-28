@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Radio,
   ShieldCheck,
   Truck,
   Zap,
@@ -28,34 +29,50 @@ interface HeroSlide {
 
 const SLIDES: HeroSlide[] = [
   {
-    badge: 'Nationwide Commercial Logistics',
+    badge: 'Nationwide Commercial Logistics · Bangladesh',
     headline: 'Every load, in its right orbit.',
     subheadline:
-      'Reliable freight, scheduled dispatch, and verified door-to-door delivery connecting businesses across Bangladesh — built for speed, safety, and complete peace of mind.',
+      'Reliable freight, scheduled dispatch, and verified door-to-door delivery connecting factories, distributors, and retail teams across all 64 districts of Bangladesh.',
     image: '/images/hero-fleet.webp',
-    alt: 'Fleet Orbit delivery trucks lined up at a modern logistics hub at dusk',
+    alt: 'Fleet Orbit delivery trucks moving along a modern highway at dusk',
     primaryCta: { label: 'Book Shipment', href: '/register' },
     secondaryCta: { label: 'Explore Services', href: '/services' },
     metrics: [
       { value: '64', label: 'Districts Reached' },
       { value: '98.6%', label: 'On-Time Handover' },
-      { value: '24/7', label: 'Dispatch Support' },
+      { value: '24/7', label: 'Dhaka Dispatch Desk' },
     ],
     icon: Truck,
+  },
+  {
+    badge: 'Bangladesh Command Center',
+    headline: 'Coordinated routes across every division.',
+    subheadline:
+      'Our Dhaka dispatch wall connects Chattogram Port, Sylhet, Rajshahi, Khulna, Rangpur, Barishal, and Mymensingh with real-time milestone visibility and balanced vehicle loads.',
+    image: '/images/hero-dispatch.webp',
+    alt: 'Fleet Orbit Dhaka dispatch command center displaying a live Bangladesh corridor map',
+    primaryCta: { label: 'Get Started Free', href: '/register' },
+    secondaryCta: { label: 'Estimate Cost', href: '/pricing' },
+    metrics: [
+      { value: '8 Hubs', label: 'Division Network' },
+      { value: 'Live', label: 'Route Oversight' },
+      { value: '0%', label: 'Overload Tolerance' },
+    ],
+    icon: Radio,
   },
   {
     badge: 'Express Priority Corridors',
     headline: 'Urgent cargo delivered right on schedule.',
     subheadline:
-      'Dedicated priority vans and express inter-city routes for time-critical retail, medical, and commercial consignments with live milestone updates from pickup to doorstep.',
-    image: '/images/service-express.webp',
-    alt: 'Fleet Orbit express delivery van moving along an elevated city highway at twilight',
+      'Dedicated priority vans and express inter-city routes for time-critical retail, medical, and commercial consignments with clear pickup-to-doorstep updates.',
+    image: '/images/hero-delivery.webp',
+    alt: 'Fleet Orbit Bangladeshi delivery specialist scanning a parcel at a Dhaka distribution dock',
     primaryCta: { label: 'View Pricing', href: '/pricing' },
     secondaryCta: { label: 'Our Services', href: '/services#express' },
     metrics: [
-      { value: 'Same-Day', label: 'Metro Express' },
+      { value: 'Same-Day', label: 'Dhaka Metro' },
       { value: 'BDT', label: 'Locked Upfront Rates' },
-      { value: 'Live', label: 'Status Visibility' },
+      { value: 'OTP', label: 'Verified Delivery' },
     ],
     icon: Zap,
   },
@@ -63,15 +80,15 @@ const SLIDES: HeroSlide[] = [
     badge: 'Verified & Protected Handover',
     headline: 'Proof and accountability at every stop.',
     subheadline:
-      'Every delivery closes with one-time passcode confirmation, digital signature or photo proof, and instant invoicing — keeping senders and receivers protected on every order.',
+      'Every delivery closes with one-time passcode confirmation, digital photo or signature proof, and instant invoicing — keeping senders and receivers protected on every order.',
     image: '/images/service-standard.webp',
-    alt: 'Fleet Orbit medium-duty trucks crossing a wide modern highway bridge',
+    alt: 'Fleet Orbit commercial box trucks crossing a wide modern river bridge',
     primaryCta: { label: 'Create Account', href: '/register' },
     secondaryCta: { label: 'Contact Sales', href: '/contact' },
     metrics: [
-      { value: 'OTP', label: 'Verified Delivery' },
       { value: 'COD', label: '& Online Payments' },
       { value: '100%', label: 'Digital Receipts' },
+      { value: 'Safe', label: 'Insured Care' },
     ],
     icon: ShieldCheck,
   },
@@ -102,12 +119,12 @@ export function HeroCarousel() {
 
   return (
     <section
-      className="relative min-h-[580px] w-full overflow-hidden bg-orbit-navy text-white sm:min-h-[620px] lg:min-h-[660px]"
+      className="relative min-h-[600px] w-full overflow-hidden bg-orbit-navy text-white sm:min-h-[640px] lg:min-h-[690px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-label="Fleet Orbit hero showcase"
     >
-      {/* Background slides (only mount active/visited slides for faster initial load) */}
+      {/* Background slides (lazy mount inactive slides for fast initial load) */}
       {SLIDES.map((slide, idx) => (
         <div
           key={slide.image}
@@ -125,25 +142,29 @@ export function HeroCarousel() {
               priority={idx === 0}
               loading={idx === 0 ? 'eager' : 'lazy'}
               sizes="100vw"
-              className="object-cover object-center"
+              className={cn(
+                'object-cover object-center',
+                idx === active && 'fo-kenburns',
+              )}
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1B33]/95 via-[#0B1B33]/78 to-[#0B1B33]/30" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1B33]/85 via-transparent to-[#0B1B33]/30" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1B33]/95 via-[#0B1B33]/78 to-[#0B1B33]/32" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1B33]/88 via-transparent to-[#0B1B33]/32" />
         </div>
       ))}
 
       {/* Content */}
-      <div className="relative z-10 mx-auto flex min-h-[580px] max-w-7xl flex-col justify-between px-4 py-16 sm:min-h-[620px] sm:px-6 lg:min-h-[660px] lg:px-8 lg:py-20">
-        <div className="my-auto max-w-2xl space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 backdrop-blur-md">
+      <div className="relative z-10 mx-auto flex min-h-[600px] max-w-7xl flex-col justify-between px-4 py-16 sm:min-h-[640px] sm:px-6 lg:min-h-[690px] lg:px-8 lg:py-20">
+        <div key={active} className="fo-hero-in my-auto max-w-2xl space-y-6">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 backdrop-blur-md">
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-live text-emerald-live fo-pulse-dot" />
             <ActiveIcon className="h-3.5 w-3.5 text-emerald-live" aria-hidden="true" />
             <span className="text-xs font-semibold tracking-wide text-slate-100">
               {currentSlide.badge}
             </span>
           </div>
 
-          <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[62px]">
+          <h1 className="font-display text-4xl font-bold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-[64px]">
             {currentSlide.headline}
           </h1>
 
@@ -154,14 +175,14 @@ export function HeroCarousel() {
           <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <Link
               href={currentSlide.primaryCta.href}
-              className="inline-flex items-center gap-2 rounded-lg bg-electric-blue px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-950/30 transition-all hover:-translate-y-0.5 hover:bg-electric-blue-hover"
+              className="inline-flex items-center gap-2 rounded-lg bg-electric-blue px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-950/35 transition-all hover:-translate-y-0.5 hover:bg-electric-blue-hover"
             >
               {currentSlide.primaryCta.label}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href={currentSlide.secondaryCta.href}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white/20"
             >
               <Clock className="h-4 w-4" aria-hidden="true" />
               {currentSlide.secondaryCta.label}
@@ -194,7 +215,7 @@ export function HeroCarousel() {
                   onClick={() => setActive(idx)}
                   className={cn(
                     'h-2 rounded-full transition-all duration-300',
-                    idx === active ? 'w-8 bg-electric-blue' : 'w-2 bg-white/40 hover:bg-white/70',
+                    idx === active ? 'w-9 bg-electric-blue' : 'w-2 bg-white/40 hover:bg-white/70',
                   )}
                 />
               ))}
