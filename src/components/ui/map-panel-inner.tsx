@@ -47,6 +47,17 @@ export default function LeafletMapInner({
     const bounds: Array<[number, number]> = [];
     for (const marker of markers) {
       const color = COLOR_HEX[marker.color ?? 'navy'];
+      const popupEl = document.createElement('div');
+      const strongEl = document.createElement('strong');
+      strongEl.textContent = marker.label;
+      popupEl.appendChild(strongEl);
+      if (marker.sublabel) {
+        popupEl.appendChild(document.createElement('br'));
+        const spanEl = document.createElement('span');
+        spanEl.textContent = marker.sublabel;
+        popupEl.appendChild(spanEl);
+      }
+
       L.circleMarker([marker.lat, marker.lng], {
         radius: 8,
         fillColor: color,
@@ -55,9 +66,7 @@ export default function LeafletMapInner({
         opacity: 1,
         fillOpacity: 0.95,
       })
-        .bindPopup(
-          `<strong>${marker.label}</strong>${marker.sublabel ? `<br/><span>${marker.sublabel}</span>` : ''}`,
-        )
+        .bindPopup(popupEl)
         .addTo(layerGroup);
       bounds.push([marker.lat, marker.lng]);
     }

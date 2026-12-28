@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { PublicFooter, PublicHeader } from '@/components/layout/public-shell';
 import { Button, Field, Input } from '@/components/ui/primitives';
+import { apiRequest } from '@/lib/api-client';
 
 export default function ContactPage() {
   const [name, setName] = useState('');
@@ -23,11 +24,37 @@ export default function ContactPage() {
   const [phone, setPhone] = useState('');
   const [topic, setTopic] = useState('Freight Quote');
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitted(true);
+    setError(null);
+    setSubmitting(true);
+    try {
+      await apiRequest('/contact', {
+        method: 'POST',
+        body: {
+          name,
+          company: company.trim() || undefined,
+          email,
+          phone: phone.trim() || undefined,
+          topic,
+          message,
+        },
+      });
+      setSubmitted(true);
+      setMessage('');
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not send your inquiry right now. Please try again shortly.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -171,7 +198,7 @@ export default function ContactPage() {
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-5">
+                  <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
                     <div>
                       <h2 className="font-display text-2xl font-bold text-orbit-navy">
                         Send an Inquiry
@@ -249,9 +276,18 @@ export default function ContactPage() {
                       />
                     </Field>
 
-                    <Button type="submit" size="lg" className="w-full sm:w-auto">
+                    {error && (
+                      <p
+                        role="alert"
+                        className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-status-danger"
+                      >
+                        {error}
+                      </p>
+                    )}
+
+                    <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={submitting}>
                       <Send className="h-4 w-4" />
-                      Submit Inquiry
+                      {submitting ? 'Sending Inquiry...' : 'Submit Inquiry'}
                     </Button>
                   </form>
                 )}
