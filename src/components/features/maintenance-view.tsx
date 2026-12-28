@@ -4,14 +4,17 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Play, ShieldCheck } from 'lucide-react';
+import { Modal } from '@/components/ui/modal';
 import { Button, Card, Field, Input, Select } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, PageSkeleton } from '@/components/ui/states';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PageHeader } from '@/components/ui/telemetry';
 import { useToast } from '@/components/ui/toast';
-import { apiRequest } from '@/lib/api-client';
+import { getErrorMessage } from '@/lib/errors';
 import { formatBdtFromPaisa } from '@/lib/format';
-import type { MaintenanceRecord, VehicleRecord } from '@/types/domain';
+import { queryKeys } from '@/lib/query-keys';
+import { maintenanceService, vehiclesService } from '@/services';
+import type { MaintenanceRecord } from '@/types/domain';
 
 export function MaintenanceListView({
   canManage = false,
@@ -31,35 +34,32 @@ export function MaintenanceListView({
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const listQuery = useQuery({
-    queryKey: ['maintenance'],
-    queryFn: () => apiRequest<MaintenanceRecord[]>('/maintenance'),
+    queryKey: queryKeys.maintenance.all,
+    queryFn: () => maintenanceService.list(),
   });
   const vehiclesQuery = useQuery({
-    queryKey: ['vehicles'],
-    queryFn: () => apiRequest<VehicleRecord[]>('/vehicles'),
+    queryKey: queryKeys.vehicles.all,
+    queryFn: () => vehiclesService.list(),
     enabled: canManage,
   });
 
   async function invalidateAll() {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['maintenance'] }),
-      queryClient.invalidateQueries({ queryKey: ['vehicles'] }),
-      queryClient.invalidateQueries({ queryKey: ['eligible-vehicles'] }),
-      queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.maintenance.all }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.eligibleAll }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all }),
     ]);
   }
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     try {
-      await apiRequest('/maintenance', {
-        method: 'POST',
-        body: {
-          vehicleId,
-          type: 'ROUTINE',
-          description,
-          lockVehicleNow: lockNow,
-        },
+      await maintenanceService.create({
+        vehicleId,
+        type: 'ROUTINE',
+        description,
+        lockVehicleNow: lockNow,
       });
       await invalidateAll();
       setDescription('');
@@ -68,7 +68,7 @@ export function MaintenanceListView({
       pushToast({
         variant: 'error',
         title: 'Creation failed',
-        description: error instanceof Error ? error.message : 'Error',
+        description: getErrorMessage(error),
       });
     }
   }
@@ -76,7 +76,11 @@ export function MaintenanceListView({
   async function runStep(id: string, step: 'start' | 'complete') {
     setBusyId(id);
     try {
-      await apiRequest(`/maintenance/${id}/${step}`, { method: 'POST' });
+      if (step === 'start') {
+        await maintenanceService.start(id);
+      } else {
+        await maintenanceService.complete(id);
+      }
       await invalidateAll();
       pushToast({
         variant: 'success',
@@ -89,7 +93,7 @@ export function MaintenanceListView({
       pushToast({
         variant: 'error',
         title: 'Action failed',
-        description: error instanceof Error ? error.message : 'Error',
+        description: getErrorMessage(error),
       });
     } finally {
       setBusyId(null);
@@ -101,12 +105,9 @@ export function MaintenanceListView({
     if (!releaseTarget) return;
     setBusyId(releaseTarget.id);
     try {
-      await apiRequest(`/maintenance/${releaseTarget.id}/release-vehicle`, {
-        method: 'POST',
-        body: {
-          releaseNotes,
-          ...(nextServiceOdoKm.trim() ? { nextServiceOdoKm: Number(nextServiceOdoKm) } : {}),
-        },
+      await maintenanceService.releaseVehicle(releaseTarget.id, {
+        releaseNotes,
+        ...(nextServiceOdoKm.trim() ? { nextServiceOdoKm: Number(nextServiceOdoKm) } : {}),
       });
       await invalidateAll();
       pushToast({
@@ -120,7 +121,7 @@ export function MaintenanceListView({
       pushToast({
         variant: 'error',
         title: 'Release failed',
-        description: error instanceof Error ? error.message : 'Error',
+        description: getErrorMessage(error),
       });
     } finally {
       setBusyId(null);
@@ -271,50 +272,52 @@ export function MaintenanceListView({
         </Card>
       )}
 
-      {/* Inspection Release Modal */}
-      {releaseTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-6 shadow-2xl">
-            <h2 className="font-display text-lg font-bold text-orbit-navy">
-              Authorize Road Clearance
-            </h2>
-            <p className="mt-1 text-xs text-muted">
+      <Modal
+        open={Boolean(releaseTarget)}
+        title="Authorize Road Clearance"
+        description={
+          releaseTarget ? (
+            <>
               Vehicle: <strong>{releaseTarget.vehicle?.name}</strong> (
               {releaseTarget.vehicle?.regNo}) · Approving sets the vehicle ACTIVE and notifies
               Dispatchers immediately.
-            </p>
-            <form onSubmit={(e) => void handleRelease(e)} className="mt-5 space-y-4">
-              <Field label="Inspection Release Notes">
-                <Input
-                  required
-                  value={releaseNotes}
-                  onChange={(e) => setReleaseNotes(e.target.value)}
-                />
-              </Field>
-              <Field
-                label="Next Service Odometer (km)"
-                hint="Clears overdue 'Service due' warning on the vehicle"
-              >
-                <Input
-                  type="number"
-                  min={1}
-                  value={nextServiceOdoKm}
-                  onChange={(e) => setNextServiceOdoKm(e.target.value)}
-                  className="font-mono"
-                />
-              </Field>
-              <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" onClick={() => setReleaseTarget(null)}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={busyId === releaseTarget.id}>
-                  {busyId === releaseTarget.id ? 'Releasing...' : 'Approve & Release to Road'}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            </>
+          ) : undefined
+        }
+        onClose={() => setReleaseTarget(null)}
+      >
+        {releaseTarget && (
+          <form onSubmit={(e) => void handleRelease(e)} className="space-y-4">
+            <Field label="Inspection Release Notes">
+              <Input
+                required
+                value={releaseNotes}
+                onChange={(e) => setReleaseNotes(e.target.value)}
+              />
+            </Field>
+            <Field
+              label="Next Service Odometer (km)"
+              hint="Clears overdue 'Service due' warning on the vehicle"
+            >
+              <Input
+                type="number"
+                min={1}
+                value={nextServiceOdoKm}
+                onChange={(e) => setNextServiceOdoKm(e.target.value)}
+                className="font-mono"
+              />
+            </Field>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" onClick={() => setReleaseTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={busyId === releaseTarget.id}>
+                {busyId === releaseTarget.id ? 'Releasing...' : 'Approve & Release to Road'}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }

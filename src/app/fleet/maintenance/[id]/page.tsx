@@ -9,9 +9,10 @@ import { ErrorState, PageSkeleton } from '@/components/ui/states';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PageHeader } from '@/components/ui/telemetry';
 import { useToast } from '@/components/ui/toast';
-import { apiRequest } from '@/lib/api-client';
+import { getErrorMessage } from '@/lib/errors';
 import { formatBdtFromPaisa } from '@/lib/format';
-import type { MaintenanceRecord } from '@/types/domain';
+import { queryKeys } from '@/lib/query-keys';
+import { maintenanceService } from '@/services';
 
 export default function FleetMaintenanceDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -21,19 +22,28 @@ export default function FleetMaintenanceDetailPage() {
   const [nextServiceOdoKm, setNextServiceOdoKm] = useState('');
 
   const query = useQuery({
-    queryKey: ['maintenance', id],
-    queryFn: () => apiRequest<MaintenanceRecord>(`/maintenance/${id}`),
+    queryKey: queryKeys.maintenance.detail(id),
+    queryFn: () => maintenanceService.getById(id),
   });
 
-  async function action(path: string, body?: unknown) {
+  async function action(
+    path: 'start' | 'complete' | 'release-vehicle',
+    body?: { releaseNotes: string; nextServiceOdoKm?: number },
+  ) {
     try {
-      await apiRequest(`/maintenance/${id}/${path}`, { method: 'POST', body });
+      if (path === 'start') {
+        await maintenanceService.start(id);
+      } else if (path === 'complete') {
+        await maintenanceService.complete(id);
+      } else if (body) {
+        await maintenanceService.releaseVehicle(id, body);
+      }
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['maintenance', id] }),
-        queryClient.invalidateQueries({ queryKey: ['maintenance'] }),
-        queryClient.invalidateQueries({ queryKey: ['vehicles'] }),
-        queryClient.invalidateQueries({ queryKey: ['eligible-vehicles'] }),
-        queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.maintenance.detail(id) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.maintenance.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.eligibleAll }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all }),
       ]);
       pushToast({
         variant: 'success',
@@ -43,7 +53,11 @@ export default function FleetMaintenanceDetailPage() {
             : `Maintenance updated (${path})`,
       });
     } catch (error) {
-      pushToast({ variant: 'error', title: 'Action failed', description: error instanceof Error ? error.message : 'Error' });
+      pushToast({
+        variant: 'error',
+        title: 'Action failed',
+        description: getErrorMessage(error),
+      });
     }
   }
 

@@ -6,11 +6,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, CheckCheck, LogOut, Menu, X } from 'lucide-react';
 import { ROLE_NAVIGATION } from '@/config/navigation';
-import { apiRequest } from '@/lib/api-client';
+import { queryKeys } from '@/lib/query-keys';
+import { notificationsService } from '@/services';
 import { useAuth } from '@/components/providers/auth-provider';
 import { PageSkeleton, UnauthorizedState } from '@/components/ui/states';
 import { OrbitAiDrawer } from '@/components/ui/orbit-ai-drawer';
-import { getRoleHomePath, ROLE_LABELS, type NotificationRecord, type Role } from '@/types/domain';
+import { getRoleHomePath, ROLE_LABELS, type Role } from '@/types/domain';
 import { FleetOrbitLogo } from '@/components/ui/brand-logo';
 import { cn, formatDateTime } from '@/lib/utils';
 
@@ -50,8 +51,8 @@ export function AppShell({
 
   async function markNotificationRead(id: string) {
     try {
-      await apiRequest(`/notifications/${id}/read`, { method: 'PATCH' });
-      await queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      await notificationsService.markRead(id);
+      await queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
     } catch {
       // Keep UI responsive; next poll refreshes state.
     }
@@ -59,8 +60,8 @@ export function AppShell({
 
   async function markAllNotificationsRead() {
     try {
-      await apiRequest('/notifications/read-all', { method: 'POST' });
-      await queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      await notificationsService.markAllRead();
+      await queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
     } catch {
       // Keep UI responsive; next poll refreshes state.
     }
@@ -78,9 +79,8 @@ export function AppShell({
   }, [loading, user, pathname, router]);
 
   const notificationsQuery = useQuery({
-    queryKey: ['notifications'],
-    queryFn: () =>
-      apiRequest<{ items: NotificationRecord[]; unreadCount: number }>('/notifications'),
+    queryKey: queryKeys.notifications.all,
+    queryFn: () => notificationsService.list(),
     enabled: Boolean(user),
     staleTime: 45_000,
     refetchInterval: 60_000,

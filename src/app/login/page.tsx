@@ -16,11 +16,13 @@ import {
 import { useAuth } from '@/components/providers/auth-provider';
 import { FleetOrbitLogo } from '@/components/ui/brand-logo';
 import { Button, Field, Input } from '@/components/ui/primitives';
+import { publicEnv } from '@/config/env';
+import { getErrorMessage } from '@/lib/errors';
 import { apiRequest } from '@/lib/api-client';
 import { isAllowedReturnPathForRole } from '@/lib/utils';
 import { getRoleHomePath, type AuthUser } from '@/types/domain';
 
-const SHOW_LOCAL_DEMO = process.env.NODE_ENV !== 'production';
+const SHOW_LOCAL_DEMO = publicEnv.showLocalDemo;
 
 const DEMO_ACCOUNTS = [
   { role: 'Admin', email: 'admin@fleetorbit.local' },
@@ -67,7 +69,7 @@ function LoginForm() {
           : getRoleHomePath(res.data.user.role),
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in. Please check your details.');
+      setError(getErrorMessage(err, 'Unable to sign in. Please check your details.'));
     } finally {
       setSubmitting(false);
     }

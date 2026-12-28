@@ -15,7 +15,8 @@ import {
 } from 'lucide-react';
 import { PublicFooter, PublicHeader } from '@/components/layout/public-shell';
 import { Button, Field, Input } from '@/components/ui/primitives';
-import { apiRequest } from '@/lib/api-client';
+import { getErrorMessage } from '@/lib/errors';
+import { contactService } from '@/services';
 
 export default function ContactPage() {
   const [name, setName] = useState('');
@@ -33,24 +34,19 @@ export default function ContactPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await apiRequest('/contact', {
-        method: 'POST',
-        body: {
-          name,
-          company: company.trim() || undefined,
-          email,
-          phone: phone.trim() || undefined,
-          topic,
-          message,
-        },
+      await contactService.submitInquiry({
+        name,
+        company: company.trim() || undefined,
+        email,
+        phone: phone.trim() || undefined,
+        topic,
+        message,
       });
       setSubmitted(true);
       setMessage('');
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Could not send your inquiry right now. Please try again shortly.',
+        getErrorMessage(err, 'Could not send your inquiry right now. Please try again shortly.'),
       );
     } finally {
       setSubmitting(false);

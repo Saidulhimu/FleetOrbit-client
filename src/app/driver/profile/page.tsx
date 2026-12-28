@@ -6,33 +6,11 @@ import { CheckCircle2, Clock, FileUp, ShieldAlert } from 'lucide-react';
 import { ProfileView } from '@/components/features/profile-view';
 import { Button, Card, Field, Input, Select } from '@/components/ui/primitives';
 import { useToast } from '@/components/ui/toast';
-import { apiRequest } from '@/lib/api-client';
+import { getErrorMessage } from '@/lib/errors';
+import { queryKeys } from '@/lib/query-keys';
 import { formatDate, formatDateTime } from '@/lib/utils';
+import { driversService } from '@/services';
 import type { LicenceClass } from '@/types/domain';
-
-interface MyDriverProfile {
-  id: string;
-  licenceNo: string;
-  licenceClass: LicenceClass;
-  licenceExpiry: string;
-  licenceExpired: boolean;
-  dutyState: string;
-  pendingRenewal: {
-    id: string;
-    submittedAt: string;
-    metadata?: {
-      licenceNo?: string;
-      licenceClass?: string;
-      licenceExpiry?: string;
-      proofReference?: string;
-    } | null;
-  } | null;
-  lastLicenceReview: {
-    action: string;
-    reason: string | null;
-    at: string;
-  } | null;
-}
 
 export default function DriverProfilePage() {
   const queryClient = useQueryClient();
@@ -45,8 +23,8 @@ export default function DriverProfilePage() {
   const [submitting, setSubmitting] = useState(false);
 
   const driverQuery = useQuery({
-    queryKey: ['driver-me'],
-    queryFn: () => apiRequest<MyDriverProfile>('/drivers/me'),
+    queryKey: queryKeys.drivers.me,
+    queryFn: () => driversService.getMine(),
   });
 
   const driver = driverQuery.data?.data;
@@ -55,17 +33,14 @@ export default function DriverProfilePage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await apiRequest('/drivers/me/licence-renewal', {
-        method: 'POST',
-        body: {
-          licenceNo: licenceNo || driver?.licenceNo || '',
-          licenceClass,
-          licenceExpiry,
-          proofReference,
-          notes: notes.trim() || undefined,
-        },
+      await driversService.submitRenewalProof({
+        licenceNo: licenceNo || driver?.licenceNo || '',
+        licenceClass,
+        licenceExpiry,
+        proofReference,
+        notes: notes.trim() || undefined,
       });
-      await queryClient.invalidateQueries({ queryKey: ['driver-me'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.drivers.me });
       setProofReference('');
       setNotes('');
       pushToast({
@@ -77,7 +52,7 @@ export default function DriverProfilePage() {
       pushToast({
         variant: 'error',
         title: 'Submission failed',
-        description: error instanceof Error ? error.message : 'Please check your details.',
+        description: getErrorMessage(error, 'Please check your details.'),
       });
     } finally {
       setSubmitting(false);

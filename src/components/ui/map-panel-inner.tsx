@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { publicEnv } from '@/config/env';
 import type { MapMarkerPoint } from './map-panel';
 
 const COLOR_HEX: Record<NonNullable<MapMarkerPoint['color']>, string> = {
@@ -34,11 +35,10 @@ export default function LeafletMapInner({
         : [23.7644, 90.3917];
       mapRef.current = L.map(el).setView(initialCenter, markers.length > 0 ? 11 : 7);
 
-      const tileUrl =
-        process.env.NEXT_PUBLIC_MAP_TILE_URL ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-      const attribution =
-        process.env.NEXT_PUBLIC_MAP_ATTRIBUTION ?? '&copy; OpenStreetMap contributors';
-      L.tileLayer(tileUrl, { attribution, maxZoom: 18 }).addTo(mapRef.current);
+      L.tileLayer(publicEnv.mapTileUrl, {
+        attribution: publicEnv.mapAttribution,
+        maxZoom: 18,
+      }).addTo(mapRef.current);
     }
 
     const map = mapRef.current;

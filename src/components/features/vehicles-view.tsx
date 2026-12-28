@@ -7,8 +7,10 @@ import { EmptyState, ErrorState, PageSkeleton } from '@/components/ui/states';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PageHeader } from '@/components/ui/telemetry';
 import { useToast } from '@/components/ui/toast';
-import { apiRequest } from '@/lib/api-client';
+import { getErrorMessage } from '@/lib/errors';
 import { formatVolumeFromMl, formatWeightFromGrams } from '@/lib/format';
+import { queryKeys } from '@/lib/query-keys';
+import { vehiclesService } from '@/services';
 import type { VehicleRecord } from '@/types/domain';
 
 export function VehiclesListView({
@@ -24,24 +26,24 @@ export function VehiclesListView({
   const { pushToast } = useToast();
 
   const query = useQuery({
-    queryKey: ['vehicles'],
-    queryFn: () => apiRequest<VehicleRecord[]>('/vehicles'),
+    queryKey: queryKeys.vehicles.all,
+    queryFn: () => vehiclesService.list(),
   });
 
   async function toggleState(vehicle: VehicleRecord, nextState: 'ACTIVE' | 'IN_MAINTENANCE') {
     try {
-      await apiRequest(`/vehicles/${vehicle.id}/state`, {
-        method: 'PATCH',
-        body: {
-          state: nextState,
-          reason: nextState === 'IN_MAINTENANCE' ? 'Locked for maintenance check' : 'Cleared back to active duty',
-        },
+      await vehiclesService.updateState(vehicle.id, {
+        state: nextState,
+        reason:
+          nextState === 'IN_MAINTENANCE'
+            ? 'Locked for maintenance check'
+            : 'Cleared back to active duty',
       });
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['vehicles'] }),
-        queryClient.invalidateQueries({ queryKey: ['eligible-vehicles'] }),
-        queryClient.invalidateQueries({ queryKey: ['maintenance'] }),
-        queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.eligibleAll }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.maintenance.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all }),
       ]);
       pushToast({
         variant: 'success',
@@ -55,7 +57,7 @@ export function VehiclesListView({
       pushToast({
         variant: 'error',
         title: 'State update failed',
-        description: error instanceof Error ? error.message : 'Unable to update vehicle.',
+        description: getErrorMessage(error, 'Unable to update vehicle.'),
       });
     }
   }
