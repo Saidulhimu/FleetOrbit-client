@@ -17,7 +17,7 @@ import { useAuth } from '@/components/providers/auth-provider';
 import { FleetOrbitLogo } from '@/components/ui/brand-logo';
 import { Button, Field, Input } from '@/components/ui/primitives';
 import { apiRequest } from '@/lib/api-client';
-import { isValidInternalPath } from '@/lib/utils';
+import { isAllowedReturnPathForRole } from '@/lib/utils';
 import { getRoleHomePath, type AuthUser } from '@/types/domain';
 
 const SHOW_LOCAL_DEMO = process.env.NODE_ENV !== 'production';
@@ -42,10 +42,13 @@ function LoginForm() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (user) {
-      router.replace(getRoleHomePath(user.role));
+    if (user && !submitting) {
+      const returnTo = searchParams.get('returnTo');
+      router.replace(
+        isAllowedReturnPathForRole(returnTo, user.role) ? returnTo : getRoleHomePath(user.role),
+      );
     }
-  }, [user, router]);
+  }, [user, submitting, router, searchParams]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -58,7 +61,11 @@ function LoginForm() {
       });
       setUser(res.data.user);
       const returnTo = searchParams.get('returnTo');
-      router.replace(isValidInternalPath(returnTo) ? returnTo : getRoleHomePath(res.data.user.role));
+      router.replace(
+        isAllowedReturnPathForRole(returnTo, res.data.user.role)
+          ? returnTo
+          : getRoleHomePath(res.data.user.role),
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in. Please check your details.');
     } finally {

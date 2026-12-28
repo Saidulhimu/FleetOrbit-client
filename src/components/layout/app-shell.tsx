@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Bell, LogOut, Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Bell, CheckCheck, LogOut, Menu, X } from 'lucide-react';
 import { ROLE_NAVIGATION } from '@/config/navigation';
 import { apiRequest } from '@/lib/api-client';
 import { useAuth } from '@/components/providers/auth-provider';
@@ -24,13 +24,56 @@ export function AppShell({
   const { user, loading, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement | null>(null);
+  const loggingOutRef = useRef(false);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setNotifOpen(false);
+    }
+    function onClickOutside(event: MouseEvent) {
+      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
+        setNotifOpen(false);
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onClickOutside);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onClickOutside);
+    };
+  }, [notifOpen]);
+
+  async function markNotificationRead(id: string) {
+    try {
+      await apiRequest(`/notifications/${id}/read`, { method: 'PATCH' });
+      await queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    } catch {
+      // Keep UI responsive; next poll refreshes state.
+    }
+  }
+
+  async function markAllNotificationsRead() {
+    try {
+      await apiRequest('/notifications/read-all', { method: 'POST' });
+      await queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    } catch {
+      // Keep UI responsive; next poll refreshes state.
+    }
+  }
 
   useEffect(() => {
     if (!loading && !user) {
-      const returnTo = encodeURIComponent(pathname || '/');
-      router.replace(`/login?returnTo=${returnTo}`);
+      if (loggingOutRef.current) {
+        router.replace('/login');
+      } else {
+        const returnTo = encodeURIComponent(pathname || '/');
+        router.replace(`/login?returnTo=${returnTo}`);
+      }
     }
   }, [loading, user, pathname, router]);
 
@@ -39,7 +82,8 @@ export function AppShell({
     queryFn: () =>
       apiRequest<{ items: NotificationRecord[]; unreadCount: number }>('/notifications'),
     enabled: Boolean(user),
-    refetchInterval: 30_000,
+    staleTime: 45_000,
+    refetchInterval: 60_000,
   });
 
   if (loading || !user) {
@@ -62,16 +106,18 @@ export function AppShell({
   const unreadCount = notificationsQuery.data?.data.unreadCount ?? 0;
 
   async function handleLogout() {
+    loggingOutRef.current = true;
     await logout();
+    queryClient.clear();
     router.replace('/login');
   }
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-orbit-navy text-white">
-      <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
-        <Link href="/" className="block">
+      <div className="flex h-[74px] items-center justify-between border-b border-white/10 px-4">
+        <Link href="/" className="block min-w-0">
           <FleetOrbitLogo variant="light" size="sm" />
-          <p className="mt-0.5 pl-9 font-mono text-[10px] uppercase tracking-wider text-slate-300">
+          <p className="mt-0.5 pl-1 font-mono text-[10px] uppercase tracking-wider text-emerald-live/90">
             {ROLE_LABELS[user.role]}
           </p>
         </Link>
@@ -93,15 +139,16 @@ export function AppShell({
             <Link
               key={item.href}
               href={item.href}
+              prefetch
               onClick={() => setSidebarOpen(false)}
               className={cn(
-                'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150',
                 active
-                  ? 'bg-electric-blue text-white shadow-sm'
-                  : 'text-slate-200 hover:bg-white/10 hover:text-white',
+                  ? 'bg-electric-blue text-white shadow-sm shadow-blue-950/30'
+                  : 'text-slate-200 hover:translate-x-0.5 hover:bg-white/10 hover:text-white',
               )}
             >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <Icon className={cn('h-4 w-4 shrink-0 transition-transform duration-150', !active && 'group-hover:scale-105')} aria-hidden="true" />
               <span className="truncate">{item.label}</span>
             </Link>
           );
@@ -127,8 +174,8 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen bg-canvas">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 lg:block">{sidebarContent}</aside>
+      {/* Desktop Sidebar (sticky full-height so bottom links never clip) */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 lg:block">{sidebarContent}</aside>
 
       {/* Mobile Drawer */}
       {sidebarOpen && (
@@ -155,12 +202,13 @@ export function AppShell({
             </span>
           </div>
 
-          <div className="relative flex items-center gap-3">
+          <div ref={notifRef} className="relative flex items-center gap-3">
             <button
               type="button"
               onClick={() => setNotifOpen((prev) => !prev)}
               className="relative rounded-md p-2 text-muted hover:bg-slate-100 hover:text-ink"
               aria-label="Notifications"
+              aria-expanded={notifOpen}
             >
               <Bell className="h-5 w-5" />
               {unreadCount > 0 && (
@@ -171,33 +219,67 @@ export function AppShell({
             </button>
 
             {notifOpen && (
-              <div className="absolute top-12 right-0 z-40 w-80 rounded-lg border border-border-subtle bg-surface p-3 shadow-xl">
-                <div className="mb-2 flex items-center justify-between">
-                  <p className="text-sm font-semibold text-orbit-navy">Notifications</p>
-                  <button
-                    type="button"
-                    className="text-xs text-electric-blue hover:underline"
-                    onClick={() => setNotifOpen(false)}
-                  >
-                    Close
-                  </button>
+              <div className="absolute top-12 right-0 z-40 w-80 rounded-xl border border-border-subtle bg-surface p-3 shadow-2xl">
+                <div className="mb-2 flex items-center justify-between gap-2 border-b border-border-subtle pb-2">
+                  <p className="text-sm font-semibold text-orbit-navy">
+                    Notifications {unreadCount > 0 ? `(${unreadCount})` : ''}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-text hover:underline"
+                        onClick={() => void markAllNotificationsRead()}
+                      >
+                        <CheckCheck className="h-3.5 w-3.5" />
+                        Mark all read
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="text-xs text-electric-blue hover:underline"
+                      onClick={() => setNotifOpen(false)}
+                    >
+                      Close
+                    </button>
+                  </div>
                 </div>
                 <div className="max-h-72 space-y-2 overflow-y-auto">
                   {(notificationsQuery.data?.data.items ?? []).length === 0 ? (
                     <p className="py-4 text-center text-xs text-muted">No notifications yet.</p>
                   ) : (
-                    (notificationsQuery.data?.data.items ?? []).slice(0, 8).map((item) => (
-                      <div
-                        key={item.id}
-                        className="rounded-md border border-border-subtle bg-canvas p-2.5 text-xs"
-                      >
-                        <p className="font-semibold text-ink">{item.title}</p>
-                        <p className="mt-0.5 text-muted">{item.body}</p>
-                        <p className="mt-1 font-mono text-[10px] text-muted">
-                          {formatDateTime(item.createdAt)}
-                        </p>
-                      </div>
-                    ))
+                    (notificationsQuery.data?.data.items ?? []).slice(0, 12).map((item) => {
+                      const isUnread = !item.readAt;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            if (isUnread) void markNotificationRead(item.id);
+                          }}
+                          className={cn(
+                            'w-full rounded-lg border p-2.5 text-left text-xs transition-colors',
+                            isUnread
+                              ? 'border-blue-200 bg-blue-50/50 hover:bg-blue-50'
+                              : 'border-border-subtle bg-canvas hover:bg-slate-100',
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="font-semibold text-ink">{item.title}</p>
+                            {isUnread && (
+                              <span
+                                className="mt-1 h-2 w-2 shrink-0 rounded-full bg-electric-blue"
+                                aria-label="Unread"
+                              />
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-muted">{item.body}</p>
+                          <p className="mt-1 font-mono text-[10px] text-muted">
+                            {formatDateTime(item.createdAt)}
+                          </p>
+                        </button>
+                      );
+                    })
                   )}
                 </div>
               </div>
@@ -205,7 +287,11 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-6">{children}</main>
+        <main className="flex-1 p-4 lg:p-6">
+          <div key={pathname} className="fo-page-enter">
+            {children}
+          </div>
+        </main>
       </div>
 
       <OrbitAiDrawer />

@@ -28,3 +28,24 @@ export function isValidInternalPath(path: string | null | undefined): path is st
   if (!path) return false;
   return path.startsWith('/') && !path.startsWith('//') && !path.includes(':');
 }
+
+const ROLE_ALLOWED_PREFIXES: Record<string, readonly string[]> = {
+  ADMIN: ['/admin', '/dispatch', '/fleet', '/driver', '/customer', '/track'],
+  DISPATCHER: ['/dispatch'],
+  FLEET_MANAGER: ['/fleet'],
+  DRIVER: ['/driver'],
+  CUSTOMER: ['/customer', '/track'],
+};
+
+/**
+ * Prevents non-Admin users from being redirected to a forbidden portal path
+ * (for example, a stale `?returnTo=/admin/users` left over from a previous session).
+ */
+export function isAllowedReturnPathForRole(
+  path: string | null | undefined,
+  role: string,
+): path is string {
+  if (!isValidInternalPath(path)) return false;
+  const prefixes = ROLE_ALLOWED_PREFIXES[role] ?? [];
+  return prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
