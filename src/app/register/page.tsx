@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
-import { ArrowRight, Eye, EyeOff, Lock, Mail, Phone, User } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
 import { useAuth } from '@/components/providers/auth-provider';
@@ -58,56 +58,60 @@ export default function RegisterPage() {
     <AuthShell
       mode="register"
       title="Create your account"
-      subtitle="Start shipping with locked BDT quotes across Bangladesh."
+      subtitle="Book shipments with locked BDT rates across Bangladesh."
       bannerImage="/images/service-linehaul.webp"
-      bannerAlt="Fleet Orbit commercial freight trucks at a modern port terminal"
-      bannerBadge="Customer Account"
-      bannerHeadline="Fast booking. Clear rates. Verified delivery."
-      corridorLabel="8 Division Hubs Active"
-      corridorMeta="COD & SSLCommerz Online Billing"
+      bannerAlt="Fleet Orbit commercial freight trucks at a port terminal"
+      bannerHeadline="Dependable freight for growing businesses."
+      bannerNote="Transparent quotes, COD or online settlement, and digital proof of receipt on every delivery."
+      footer={
+        <>
+          By creating an account, you agree to our{' '}
+          <Link href="/terms" className="font-medium text-slate-700 hover:underline">
+            Terms
+          </Link>{' '}
+          and{' '}
+          <Link href="/privacy" className="font-medium text-slate-700 hover:underline">
+            Privacy Policy
+          </Link>
+          .
+        </>
+      }
     >
-      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-2.5">
-        <div className="grid gap-2.5 sm:grid-cols-2">
-          <div>
-            <label htmlFor="reg-name" className="mb-1 block text-xs font-medium text-orbit-navy">
-              Full name
-            </label>
-            <div className="relative">
-              <User className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+      <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-1 flex-col">
+        <div className="space-y-2.5">
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="reg-name" className="mb-1 block text-xs font-medium text-slate-700">
+                Full name
+              </label>
               <Input
                 id="reg-name"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-9.5 rounded-lg bg-slate-50/80 pl-8.5 text-sm focus:bg-white"
+                className="h-9 rounded-md border-slate-300 bg-white px-3 text-sm focus:border-orbit-navy focus:ring-orbit-navy/10"
                 placeholder="Mahmudul Hasan"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="reg-phone" className="mb-1 block text-xs font-medium text-slate-700">
+                Phone <span className="font-normal text-slate-400">(optional)</span>
+              </label>
+              <Input
+                id="reg-phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="h-9 rounded-md border-slate-300 bg-white px-3 text-sm focus:border-orbit-navy focus:ring-orbit-navy/10"
+                placeholder="+880 1XXX-XXXXXX"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="reg-phone" className="mb-1 block text-xs font-medium text-orbit-navy">
-              Phone (optional)
+            <label htmlFor="reg-email" className="mb-1 block text-xs font-medium text-slate-700">
+              Email address
             </label>
-            <div className="relative">
-              <Phone className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-              <Input
-                id="reg-phone"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="h-9.5 rounded-lg bg-slate-50/80 pl-8.5 text-sm focus:bg-white"
-                placeholder="+880 1XXX-XXXXXX"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="reg-email" className="mb-1 block text-xs font-medium text-orbit-navy">
-            Email address
-          </label>
-          <div className="relative">
-            <Mail className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             <Input
               id="reg-email"
               type="email"
@@ -115,78 +119,66 @@ export default function RegisterPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-9.5 rounded-lg bg-slate-50/80 pl-8.5 text-sm focus:bg-white"
+              className="h-9 rounded-md border-slate-300 bg-white px-3 text-sm focus:border-orbit-navy focus:ring-orbit-navy/10"
               placeholder="you@company.com"
             />
           </div>
-        </div>
 
-        <div>
-          <div className="mb-1 flex items-center justify-between">
-            <label htmlFor="reg-password" className="text-xs font-medium text-orbit-navy">
-              Password
-            </label>
-            <span className="text-[10px] text-slate-400">Min 8 characters</span>
+          <div>
+            <div className="mb-1 flex items-center justify-between">
+              <label htmlFor="reg-password" className="text-xs font-medium text-slate-700">
+                Password
+              </label>
+              <span className="text-[11px] text-slate-400">Min 8 characters</span>
+            </div>
+            <div className="relative">
+              <Input
+                id="reg-password"
+                type={showPassword ? 'text' : 'password'}
+                minLength={8}
+                required
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-9 rounded-md border-slate-300 bg-white px-3 pr-9 text-sm focus:border-orbit-navy focus:ring-orbit-navy/10"
+                placeholder="Create a password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400 hover:text-slate-700"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              </button>
+            </div>
           </div>
-          <div className="relative">
-            <Lock className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            <Input
-              id="reg-password"
-              type={showPassword ? 'text' : 'password'}
-              minLength={8}
-              required
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="h-9.5 rounded-lg bg-slate-50/80 pr-9 pl-8.5 text-sm focus:bg-white"
-              placeholder="Create a strong password"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400 hover:text-orbit-navy"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+
+          {error && (
+            <p
+              role="alert"
+              className="rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] font-medium text-status-danger"
             >
-              {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-            </button>
-          </div>
+              {error}
+            </p>
+          )}
         </div>
 
-        {error && (
-          <p
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-status-danger"
+        <div className="mt-auto pt-4">
+          <Button
+            type="submit"
+            className="h-10 w-full rounded-md bg-orbit-navy text-sm font-semibold text-white hover:bg-[#142c52]"
+            disabled={submitting}
           >
-            {error}
-          </p>
-        )}
+            {submitting ? 'Creating account...' : 'Create Account'}
+          </Button>
 
-        <Button
-          type="submit"
-          className="h-10 w-full rounded-lg bg-gradient-to-r from-electric-blue to-[#1d4ed8] text-sm font-semibold shadow-sm shadow-blue-600/25 hover:from-[#1d4ed8] hover:to-[#1e40af]"
-          disabled={submitting}
-        >
-          {submitting ? 'Creating account...' : 'Create Account'}
-          {!submitting && <ArrowRight className="h-3.5 w-3.5" />}
-        </Button>
-
-        <GoogleSignInButton
-          mode="signup"
-          onSuccess={handleGoogleSuccess}
-          onError={handleGoogleError}
-        />
-
-        <p className="text-center text-[10px] text-muted">
-          By signing up, you agree to our{' '}
-          <Link href="/terms" className="font-medium text-orbit-navy hover:underline">
-            Terms
-          </Link>{' '}
-          &amp;{' '}
-          <Link href="/privacy" className="font-medium text-orbit-navy hover:underline">
-            Privacy Policy
-          </Link>
-          .
-        </p>
+          <GoogleSignInButton
+            mode="signup"
+            onSuccess={handleGoogleSuccess}
+            onError={handleGoogleError}
+          />
+        </div>
       </form>
     </AuthShell>
   );

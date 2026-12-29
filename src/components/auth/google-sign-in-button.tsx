@@ -94,7 +94,8 @@ function loadGoogleScript(): Promise<void> {
 }
 
 /**
- * Compact Google Sign-In block placed cleanly BELOW the email/password form.
+ * Full-width Google Sign-In button aligned identically with the primary form CTA
+ * (parent form column is capped at <= 388px so Google GSI fills 100% cleanly).
  */
 export function GoogleSignInButton({
   mode = 'signin',
@@ -105,6 +106,7 @@ export function GoogleSignInButton({
   onSuccess: (user: AuthUser) => void;
   onError: (message: string) => void;
 }) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const buttonContainerRef = useRef<HTMLDivElement | null>(null);
   const [gsiReady, setGsiReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -156,11 +158,11 @@ export function GoogleSignInButton({
         });
 
         buttonContainerRef.current.innerHTML = '';
-        const parentWidth = buttonContainerRef.current.parentElement?.clientWidth || 380;
-        const containerWidth = Math.min(400, Math.max(260, Math.floor(parentWidth)));
+        const measured = wrapperRef.current?.clientWidth || 388;
+        const containerWidth = Math.min(400, Math.max(240, Math.floor(measured)));
         window.google.accounts.id.renderButton(buttonContainerRef.current, {
           theme: 'outline',
-          size: 'medium',
+          size: 'large',
           text: mode === 'signup' ? 'signup_with' : 'continue_with',
           shape: 'rectangular',
           logo_alignment: 'left',
@@ -192,12 +194,10 @@ export function GoogleSignInButton({
   }
 
   return (
-    <div className="pt-1 space-y-2.5">
-      <div className="relative flex items-center">
+    <div ref={wrapperRef} className="w-full">
+      <div className="my-2.5 flex items-center">
         <div className="flex-grow border-t border-slate-200" />
-        <span className="mx-3 shrink-0 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-          or
-        </span>
+        <span className="mx-3 shrink-0 text-[11px] font-medium text-slate-400">or</span>
         <div className="flex-grow border-t border-slate-200" />
       </div>
 
@@ -206,8 +206,8 @@ export function GoogleSignInButton({
         className={
           gsiReady
             ? busy
-              ? 'pointer-events-none flex min-h-[36px] w-full justify-center opacity-60'
-              : 'flex min-h-[36px] w-full justify-center'
+              ? 'pointer-events-none flex min-h-[40px] w-full justify-center opacity-60'
+              : 'flex min-h-[40px] w-full justify-center'
             : 'hidden'
         }
       />
@@ -216,14 +216,14 @@ export function GoogleSignInButton({
         <button
           type="button"
           onClick={handleFallbackClick}
-          className="flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-ink shadow-xs transition-colors hover:bg-slate-50"
+          className="flex h-10 w-full items-center justify-center gap-2.5 rounded-md border border-slate-300 bg-white px-4 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
         >
           <GoogleMark />
           <span>{fallbackLabel}</span>
         </button>
       )}
 
-      {busy && <p className="text-center text-[11px] text-muted">Verifying Google account...</p>}
+      {busy && <p className="mt-1.5 text-center text-[11px] text-slate-500">Verifying account...</p>}
     </div>
   );
 }
