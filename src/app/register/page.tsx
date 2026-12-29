@@ -3,13 +3,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ArrowRight, CheckCircle2, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
 import { useAuth } from '@/components/providers/auth-provider';
 import { FleetOrbitLogo } from '@/components/ui/brand-logo';
 import { Button, Field, Input } from '@/components/ui/primitives';
 import { apiRequest } from '@/lib/api-client';
-import type { AuthUser } from '@/types/domain';
+import { getErrorMessage } from '@/lib/errors';
+import { getRoleHomePath, type AuthUser } from '@/types/domain';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -21,6 +23,19 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const handleGoogleSuccess = useCallback(
+    (signedInUser: AuthUser) => {
+      setError(null);
+      setUser(signedInUser);
+      router.replace(getRoleHomePath(signedInUser.role));
+    },
+    [router, setUser],
+  );
+
+  const handleGoogleError = useCallback((message: string) => {
+    setError(message);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -34,7 +49,7 @@ export default function RegisterPage() {
       setUser(res.data.user);
       router.replace('/customer/dashboard');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to create account.');
+      setError(getErrorMessage(err, 'Unable to create account.'));
     } finally {
       setSubmitting(false);
     }
@@ -115,6 +130,12 @@ export default function RegisterPage() {
             onSubmit={(e) => void handleSubmit(e)}
             className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-6 shadow-sm sm:p-8"
           >
+            <GoogleSignInButton
+              mode="signup"
+              onSuccess={handleGoogleSuccess}
+              onError={handleGoogleError}
+            />
+
             <Field label="Full name" htmlFor="reg-name">
               <Input
                 id="reg-name"

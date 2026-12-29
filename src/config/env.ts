@@ -11,6 +11,7 @@ export const publicEnv = {
     process.env.NEXT_PUBLIC_MAP_TILE_URL ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   mapAttribution:
     process.env.NEXT_PUBLIC_MAP_ATTRIBUTION ?? '&copy; OpenStreetMap contributors',
+  googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '',
   isProduction: process.env.NODE_ENV === 'production',
   showLocalDemo: process.env.NODE_ENV !== 'production',
 } as const;

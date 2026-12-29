@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -13,6 +13,7 @@ import {
   Lock,
   ShieldCheck,
 } from 'lucide-react';
+import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
 import { useAuth } from '@/components/providers/auth-provider';
 import { FleetOrbitLogo } from '@/components/ui/brand-logo';
 import { Button, Field, Input } from '@/components/ui/primitives';
@@ -51,6 +52,24 @@ function LoginForm() {
       );
     }
   }, [user, submitting, router, searchParams]);
+
+  const handleGoogleSuccess = useCallback(
+    (signedInUser: AuthUser) => {
+      setError(null);
+      setUser(signedInUser);
+      const returnTo = searchParams.get('returnTo');
+      router.replace(
+        isAllowedReturnPathForRole(returnTo, signedInUser.role)
+          ? returnTo
+          : getRoleHomePath(signedInUser.role),
+      );
+    },
+    [router, searchParams, setUser],
+  );
+
+  const handleGoogleError = useCallback((message: string) => {
+    setError(message);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -150,6 +169,12 @@ function LoginForm() {
             onSubmit={(e) => void handleSubmit(e)}
             className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-6 shadow-sm sm:p-8"
           >
+            <GoogleSignInButton
+              mode="signin"
+              onSuccess={handleGoogleSuccess}
+              onError={handleGoogleError}
+            />
+
             <Field label="Email address" htmlFor="login-email">
               <Input
                 id="login-email"
