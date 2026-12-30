@@ -12,6 +12,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import { AgentResultPanel, type AgentRunPayload } from '@/components/ai/agent-result-panel';
 import { Button, Card, Input } from '@/components/ui/primitives';
 import { OrbitRing } from '@/components/ui/orbit-ring';
 import { EligibilityChecklist } from '@/components/ui/operational';
@@ -44,6 +45,26 @@ interface DriverCandidate {
   blockReasons: BlockReason[];
 }
 
+interface DispatchFitMeta {
+  totalWeightKg: number;
+  totalVolumeL: number;
+  shipmentCount: number;
+  eligibleCount: number;
+  excludedCount: number;
+  topMatch: {
+    vehicleId: string;
+    vehicleName: string;
+    regNo: string;
+    remainingWeightKg: number;
+    remainingVolumeL: number;
+    weightUtilizationPct: number;
+    volumeUtilizationPct: number;
+    driverId: string | null;
+    driverName: string | null;
+    driverLicenceClass: string | null;
+  } | null;
+}
+
 export default function DispatchBoardPage() {
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
@@ -54,6 +75,8 @@ export default function DispatchBoardPage() {
   const [search, setSearch] = useState('');
   const [availableOnly, setAvailableOnly] = useState(false);
   const [assigning, setAssigning] = useState(false);
+  const [findingMatch, setFindingMatch] = useState(false);
+  const [agentResult, setAgentResult] = useState<AgentRunPayload<DispatchFitMeta> | null>(null);
 
   const shipmentsQuery = useQuery({
     queryKey: ['unassigned-shipments'],
@@ -138,6 +161,46 @@ export default function DispatchBoardPage() {
     }
   }
 
+  async function handleFindSuitableVehicle() {
+    setFindingMatch(true);
+    try {
+      const res = await apiRequest<AgentRunPayload<DispatchFitMeta>>('/ai/agents/dispatch-fit', {
+        method: 'POST',
+        body: selectedShipmentIds.length > 0 ? { shipmentIds: selectedShipmentIds } : {},
+      });
+      setAgentResult(res.data);
+    } catch (error) {
+      pushToast({
+        variant: 'error',
+        title: 'Could not run Load Fit check',
+        description: getErrorMessage(error),
+      });
+    } finally {
+      setFindingMatch(false);
+    }
+  }
+
+  function applyTopRecommendation() {
+    const match = agentResult?.meta?.topMatch;
+    if (!match) return;
+    if (selectedShipmentIds.length === 0 && allUnassigned.length > 0) {
+      setSelectedShipmentIds(allUnassigned.map((s) => s.id));
+    }
+    setSelectedVehicleId(match.vehicleId);
+    if (match.driverId) {
+      setSelectedDriverId(match.driverId);
+    } else {
+      setResourceTab('drivers');
+    }
+    pushToast({
+      variant: 'success',
+      title: `Selected ${match.vehicleName}`,
+      description: match.driverName
+        ? `Paired with ${match.driverName}. Review capacity and click Assign Trip.`
+        : 'Now choose an available driver to finish assignment.',
+    });
+  }
+
   async function handleDispatchAssign() {
     if (!readyToAssign) return;
     setAssigning(true);
@@ -213,28 +276,54 @@ export default function DispatchBoardPage() {
         title="Dispatch Board"
         description="Assign unassigned shipments to eligible vehicles and licensed drivers."
         actions={
-          <button
-            type="button"
-            onClick={() => setAvailableOnly((prev) => !prev)}
-            className={cn(
-              'inline-flex h-8.5 items-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors',
-              availableOnly
-                ? 'border-orbit-navy bg-orbit-navy text-white'
-                : 'border-border-subtle bg-surface text-slate-700 hover:bg-slate-50',
-            )}
-          >
-            <span
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={findingMatch}
+              onClick={() => void handleFindSuitableVehicle()}
+            >
+              <Truck className="h-3.5 w-3.5" />
+              {findingMatch ? 'Analyzing...' : 'Find Suitable Vehicle'}
+            </Button>
+            <button
+              type="button"
+              onClick={() => setAvailableOnly((prev) => !prev)}
               className={cn(
-                'inline-flex h-3.5 w-3.5 items-center justify-center rounded border',
-                availableOnly ? 'border-white bg-white/15' : 'border-slate-300',
+                'inline-flex h-8.5 items-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors',
+                availableOnly
+                  ? 'border-orbit-navy bg-orbit-navy text-white'
+                  : 'border-border-subtle bg-surface text-slate-700 hover:bg-slate-50',
               )}
             >
-              {availableOnly && <Check className="h-2.5 w-2.5" />}
-            </span>
-            Available only
-          </button>
+              <span
+                className={cn(
+                  'inline-flex h-3.5 w-3.5 items-center justify-center rounded border',
+                  availableOnly ? 'border-white bg-white/15' : 'border-slate-300',
+                )}
+              >
+                {availableOnly && <Check className="h-2.5 w-2.5" />}
+              </span>
+              Available only
+            </button>
+          </div>
         }
       />
+
+      {agentResult && (
+        <AgentResultPanel
+          title="Dispatch & Load Fit Analysis"
+          result={agentResult}
+          onClose={() => setAgentResult(null)}
+          action={
+            agentResult.meta?.topMatch ? (
+              <Button size="sm" variant="secondary" onClick={applyTopRecommendation}>
+                Apply Top Match
+              </Button>
+            ) : undefined
+          }
+        />
+      )}
 
       {/* Minimal Step Status Strip */}
       <div className="grid grid-cols-2 gap-2 rounded-lg border border-border-subtle bg-surface px-4 py-2.5 sm:grid-cols-4">

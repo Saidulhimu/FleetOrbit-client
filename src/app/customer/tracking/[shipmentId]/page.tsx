@@ -1,15 +1,18 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Card } from '@/components/ui/primitives';
+import { AgentResultPanel, type AgentRunPayload } from '@/components/ai/agent-result-panel';
+import { Button, Card } from '@/components/ui/primitives';
 import { MapPanel } from '@/components/ui/map-panel';
 import { StaleGpsIndicator } from '@/components/ui/operational';
 import { ErrorState, PageSkeleton } from '@/components/ui/states';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PageHeader, Timeline } from '@/components/ui/telemetry';
+import { useToast } from '@/components/ui/toast';
 import { apiRequest } from '@/lib/api-client';
+import { getErrorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/utils';
 import type { TrackingSource } from '@/types/domain';
 
@@ -31,6 +34,29 @@ interface TrackingPayload {
 
 export default function CustomerTrackingPage() {
   const { shipmentId } = useParams<{ shipmentId: string }>();
+  const { pushToast } = useToast();
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  const [summaryResult, setSummaryResult] = useState<AgentRunPayload | null>(null);
+
+  async function handleSummarize() {
+    setSummaryLoading(true);
+    try {
+      const res = await apiRequest<AgentRunPayload>('/ai/agents/delivery-status', {
+        method: 'POST',
+        body: { shipmentId },
+      });
+      setSummaryResult(res.data);
+    } catch (error) {
+      pushToast({
+        variant: 'error',
+        title: 'Could not summarize status',
+        description: getErrorMessage(error),
+      });
+    } finally {
+      setSummaryLoading(false);
+    }
+  }
+
   const query = useQuery({
     queryKey: ['tracking-shipment', shipmentId],
     queryFn: () => apiRequest<TrackingPayload>(`/tracking/shipments/${shipmentId}`),
@@ -63,8 +89,28 @@ export default function CustomerTrackingPage() {
       <PageHeader
         title={`Tracking ${data.trackingCode}`}
         description={`${data.pickupCity} → ${data.dropoffCity}`}
-        actions={<StatusBadge status={data.status} />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={summaryLoading}
+              onClick={() => void handleSummarize()}
+            >
+              {summaryLoading ? 'Summarizing...' : 'Summarize Status'}
+            </Button>
+            <StatusBadge status={data.status} />
+          </div>
+        }
       />
+
+      {summaryResult && (
+        <AgentResultPanel
+          title="Delivery Status Summary"
+          result={summaryResult}
+          onClose={() => setSummaryResult(null)}
+        />
+      )}
 
       {data.locationVisible && data.latestLocation ? (
         <div className="space-y-3">

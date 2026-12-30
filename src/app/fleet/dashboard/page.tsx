@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   AlertTriangle,
@@ -21,11 +21,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Card } from '@/components/ui/primitives';
+import { AgentResultPanel, type AgentRunPayload } from '@/components/ai/agent-result-panel';
+import { Button, Card } from '@/components/ui/primitives';
 import { ErrorState, PageSkeleton } from '@/components/ui/states';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PageHeader } from '@/components/ui/telemetry';
+import { useToast } from '@/components/ui/toast';
 import { apiRequest } from '@/lib/api-client';
+import { getErrorMessage } from '@/lib/errors';
 import { formatBdtFromPaisa } from '@/lib/format';
 import { formatDate } from '@/lib/utils';
 import type { DriverRecord, MaintenanceRecord, VehicleRecord } from '@/types/domain';
@@ -45,6 +48,28 @@ interface PendingRenewalRow {
 }
 
 export default function FleetDashboardPage() {
+  const { pushToast } = useToast();
+  const [briefLoading, setBriefLoading] = useState(false);
+  const [briefResult, setBriefResult] = useState<AgentRunPayload | null>(null);
+
+  async function handleGenerateBrief() {
+    setBriefLoading(true);
+    try {
+      const res = await apiRequest<AgentRunPayload>('/ai/agents/maintenance-brief', {
+        method: 'POST',
+      });
+      setBriefResult(res.data);
+    } catch (error) {
+      pushToast({
+        variant: 'error',
+        title: 'Could not generate brief',
+        description: getErrorMessage(error),
+      });
+    } finally {
+      setBriefLoading(false);
+    }
+  }
+
   const reportQuery = useQuery({
     queryKey: ['reports-fleet'],
     queryFn: () => apiRequest<FleetReportPayload>('/reports/fleet'),
@@ -112,6 +137,15 @@ export default function FleetDashboardPage() {
         description="Vehicle availability, maintenance schedules, service costs, and driver licence compliance."
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={briefLoading}
+              onClick={() => void handleGenerateBrief()}
+            >
+              <FileCheck2 className="h-3.5 w-3.5" />
+              {briefLoading ? 'Generating...' : 'Generate Brief'}
+            </Button>
             <Link
               href="/fleet/maintenance"
               className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border-subtle bg-surface px-3.5 text-xs font-medium text-orbit-navy transition-colors hover:bg-slate-50"
@@ -129,6 +163,22 @@ export default function FleetDashboardPage() {
           </div>
         }
       />
+
+      {briefResult && (
+        <AgentResultPanel
+          title="Maintenance & Exception Brief"
+          result={briefResult}
+          onClose={() => setBriefResult(null)}
+          action={
+            <Link
+              href="/fleet/maintenance"
+              className="text-xs font-medium text-electric-blue hover:underline"
+            >
+              Open Maintenance →
+            </Link>
+          }
+        />
+      )}
 
       {/* KPI Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
