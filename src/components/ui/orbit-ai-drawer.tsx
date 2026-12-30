@@ -207,10 +207,14 @@ export function OrbitAiDrawer() {
           setCustomerResult(res.data);
         }
       } catch (error) {
+        const msg = getErrorMessage(error);
+        const isAuthError = /auth|sign in|unauthenticated|session/i.test(msg);
         pushToast({
           variant: 'error',
-          title: 'Could not run check',
-          description: getErrorMessage(error),
+          title: isAuthError ? 'Session expired' : 'Could not run check',
+          description: isAuthError
+            ? 'Please sign out and sign in again to continue using OrbitAI.'
+            : msg,
         });
       } finally {
         setAgentBusy(null);
@@ -273,10 +277,14 @@ export function OrbitAiDrawer() {
         },
       ]);
     } catch (error) {
+      const msg = getErrorMessage(error);
+      const isAuthError = /auth|sign in|unauthenticated|session/i.test(msg);
       pushToast({
         variant: 'error',
-        title: 'OrbitAI unavailable',
-        description: getErrorMessage(error),
+        title: isAuthError ? 'Session expired' : 'OrbitAI unavailable',
+        description: isAuthError
+          ? 'Please sign out and sign in again to continue using OrbitAI.'
+          : msg,
       });
     } finally {
       setSending(false);
