@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
@@ -12,7 +12,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { AgentResultPanel, type AgentRunPayload } from '@/components/ai/agent-result-panel';
+import { useOrbitAi } from '@/components/ai/orbit-ai-context';
 import { Button, Card, Input } from '@/components/ui/primitives';
 import { OrbitRing } from '@/components/ui/orbit-ring';
 import { EligibilityChecklist } from '@/components/ui/operational';
@@ -45,29 +45,10 @@ interface DriverCandidate {
   blockReasons: BlockReason[];
 }
 
-interface DispatchFitMeta {
-  totalWeightKg: number;
-  totalVolumeL: number;
-  shipmentCount: number;
-  eligibleCount: number;
-  excludedCount: number;
-  topMatch: {
-    vehicleId: string;
-    vehicleName: string;
-    regNo: string;
-    remainingWeightKg: number;
-    remainingVolumeL: number;
-    weightUtilizationPct: number;
-    volumeUtilizationPct: number;
-    driverId: string | null;
-    driverName: string | null;
-    driverLicenceClass: string | null;
-  } | null;
-}
-
 export default function DispatchBoardPage() {
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
+  const { openAgent, registerDispatchApplier } = useOrbitAi();
   const [selectedShipmentIds, setSelectedShipmentIds] = useState<string[]>([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [selectedDriverId, setSelectedDriverId] = useState<string>('');
@@ -75,8 +56,6 @@ export default function DispatchBoardPage() {
   const [search, setSearch] = useState('');
   const [availableOnly, setAvailableOnly] = useState(false);
   const [assigning, setAssigning] = useState(false);
-  const [findingMatch, setFindingMatch] = useState(false);
-  const [agentResult, setAgentResult] = useState<AgentRunPayload<DispatchFitMeta> | null>(null);
 
   const shipmentsQuery = useQuery({
     queryKey: ['unassigned-shipments'],
@@ -154,51 +133,26 @@ export default function DispatchBoardPage() {
     );
   }
 
+  useEffect(() => {
+    registerDispatchApplier((match) => {
+      if (selectedShipmentIds.length === 0 && allUnassigned.length > 0) {
+        setSelectedShipmentIds(allUnassigned.map((s) => s.id));
+      }
+      setSelectedVehicleId(match.vehicleId);
+      if (match.driverId) {
+        setSelectedDriverId(match.driverId);
+      } else {
+        setResourceTab('drivers');
+      }
+    });
+    return () => registerDispatchApplier(null);
+  }, [registerDispatchApplier, selectedShipmentIds.length, allUnassigned]);
+
   function handleSelectVehicle(cand: VehicleCandidate) {
     setSelectedVehicleId(cand.vehicle.id);
     if (cand.eligible && !selectedDriverId) {
       setResourceTab('drivers');
     }
-  }
-
-  async function handleFindSuitableVehicle() {
-    setFindingMatch(true);
-    try {
-      const res = await apiRequest<AgentRunPayload<DispatchFitMeta>>('/ai/agents/dispatch-fit', {
-        method: 'POST',
-        body: selectedShipmentIds.length > 0 ? { shipmentIds: selectedShipmentIds } : {},
-      });
-      setAgentResult(res.data);
-    } catch (error) {
-      pushToast({
-        variant: 'error',
-        title: 'Could not run Load Fit check',
-        description: getErrorMessage(error),
-      });
-    } finally {
-      setFindingMatch(false);
-    }
-  }
-
-  function applyTopRecommendation() {
-    const match = agentResult?.meta?.topMatch;
-    if (!match) return;
-    if (selectedShipmentIds.length === 0 && allUnassigned.length > 0) {
-      setSelectedShipmentIds(allUnassigned.map((s) => s.id));
-    }
-    setSelectedVehicleId(match.vehicleId);
-    if (match.driverId) {
-      setSelectedDriverId(match.driverId);
-    } else {
-      setResourceTab('drivers');
-    }
-    pushToast({
-      variant: 'success',
-      title: `Selected ${match.vehicleName}`,
-      description: match.driverName
-        ? `Paired with ${match.driverName}. Review capacity and click Assign Trip.`
-        : 'Now choose an available driver to finish assignment.',
-    });
   }
 
   async function handleDispatchAssign() {
@@ -280,11 +234,15 @@ export default function DispatchBoardPage() {
             <Button
               size="sm"
               variant="outline"
-              disabled={findingMatch}
-              onClick={() => void handleFindSuitableVehicle()}
+              onClick={() =>
+                openAgent({
+                  agent: 'dispatch-fit',
+                  shipmentIds: selectedShipmentIds.length > 0 ? selectedShipmentIds : undefined,
+                })
+              }
             >
-              <Truck className="h-3.5 w-3.5" />
-              {findingMatch ? 'Analyzing...' : 'Find Suitable Vehicle'}
+              <Truck className="h-3.5 w-3.5 text-electric-blue" />
+              Find Suitable Vehicle
             </Button>
             <button
               type="button"
@@ -309,21 +267,6 @@ export default function DispatchBoardPage() {
           </div>
         }
       />
-
-      {agentResult && (
-        <AgentResultPanel
-          title="Dispatch & Load Fit Analysis"
-          result={agentResult}
-          onClose={() => setAgentResult(null)}
-          action={
-            agentResult.meta?.topMatch ? (
-              <Button size="sm" variant="secondary" onClick={applyTopRecommendation}>
-                Apply Top Match
-              </Button>
-            ) : undefined
-          }
-        />
-      )}
 
       {/* Minimal Step Status Strip */}
       <div className="grid grid-cols-2 gap-2 rounded-lg border border-border-subtle bg-surface px-4 py-2.5 sm:grid-cols-4">

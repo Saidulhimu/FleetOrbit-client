@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   AlertTriangle,
@@ -21,14 +21,12 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { AgentResultPanel, type AgentRunPayload } from '@/components/ai/agent-result-panel';
+import { useOrbitAi } from '@/components/ai/orbit-ai-context';
 import { Button, Card } from '@/components/ui/primitives';
 import { ErrorState, PageSkeleton } from '@/components/ui/states';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PageHeader } from '@/components/ui/telemetry';
-import { useToast } from '@/components/ui/toast';
 import { apiRequest } from '@/lib/api-client';
-import { getErrorMessage } from '@/lib/errors';
 import { formatBdtFromPaisa } from '@/lib/format';
 import { formatDate } from '@/lib/utils';
 import type { DriverRecord, MaintenanceRecord, VehicleRecord } from '@/types/domain';
@@ -48,27 +46,7 @@ interface PendingRenewalRow {
 }
 
 export default function FleetDashboardPage() {
-  const { pushToast } = useToast();
-  const [briefLoading, setBriefLoading] = useState(false);
-  const [briefResult, setBriefResult] = useState<AgentRunPayload | null>(null);
-
-  async function handleGenerateBrief() {
-    setBriefLoading(true);
-    try {
-      const res = await apiRequest<AgentRunPayload>('/ai/agents/maintenance-brief', {
-        method: 'POST',
-      });
-      setBriefResult(res.data);
-    } catch (error) {
-      pushToast({
-        variant: 'error',
-        title: 'Could not generate brief',
-        description: getErrorMessage(error),
-      });
-    } finally {
-      setBriefLoading(false);
-    }
-  }
+  const { openAgent } = useOrbitAi();
 
   const reportQuery = useQuery({
     queryKey: ['reports-fleet'],
@@ -140,11 +118,10 @@ export default function FleetDashboardPage() {
             <Button
               size="sm"
               variant="outline"
-              disabled={briefLoading}
-              onClick={() => void handleGenerateBrief()}
+              onClick={() => openAgent({ agent: 'maintenance-brief' })}
             >
-              <FileCheck2 className="h-3.5 w-3.5" />
-              {briefLoading ? 'Generating...' : 'Generate Brief'}
+              <FileCheck2 className="h-3.5 w-3.5 text-signal-orange" />
+              Readiness Brief
             </Button>
             <Link
               href="/fleet/maintenance"
@@ -163,22 +140,6 @@ export default function FleetDashboardPage() {
           </div>
         }
       />
-
-      {briefResult && (
-        <AgentResultPanel
-          title="Maintenance & Exception Brief"
-          result={briefResult}
-          onClose={() => setBriefResult(null)}
-          action={
-            <Link
-              href="/fleet/maintenance"
-              className="text-xs font-medium text-electric-blue hover:underline"
-            >
-              Open Maintenance →
-            </Link>
-          }
-        />
-      )}
 
       {/* KPI Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

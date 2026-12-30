@@ -8,6 +8,7 @@ import { Bell, CheckCheck, LogOut, Menu, X } from 'lucide-react';
 import { ROLE_NAVIGATION } from '@/config/navigation';
 import { queryKeys } from '@/lib/query-keys';
 import { notificationsService } from '@/services';
+import { OrbitAiProvider } from '@/components/ai/orbit-ai-context';
 import { useAuth } from '@/components/providers/auth-provider';
 import { PageSkeleton, UnauthorizedState } from '@/components/ui/states';
 import { OrbitAiDrawer } from '@/components/ui/orbit-ai-drawer';
@@ -173,7 +174,8 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-canvas">
+    <OrbitAiProvider>
+      <div className="flex min-h-screen bg-canvas">
       {/* Desktop Sidebar (sticky full-height so bottom links never clip) */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 lg:block">{sidebarContent}</aside>
 
@@ -296,5 +298,6 @@ export function AppShell({
 
       <OrbitAiDrawer />
     </div>
+    </OrbitAiProvider>
   );
 }

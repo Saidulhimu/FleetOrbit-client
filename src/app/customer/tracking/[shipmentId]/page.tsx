@@ -1,18 +1,16 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AgentResultPanel, type AgentRunPayload } from '@/components/ai/agent-result-panel';
+import { useOrbitAi } from '@/components/ai/orbit-ai-context';
 import { Button, Card } from '@/components/ui/primitives';
 import { MapPanel } from '@/components/ui/map-panel';
 import { StaleGpsIndicator } from '@/components/ui/operational';
 import { ErrorState, PageSkeleton } from '@/components/ui/states';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PageHeader, Timeline } from '@/components/ui/telemetry';
-import { useToast } from '@/components/ui/toast';
 import { apiRequest } from '@/lib/api-client';
-import { getErrorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/utils';
 import type { TrackingSource } from '@/types/domain';
 
@@ -34,28 +32,7 @@ interface TrackingPayload {
 
 export default function CustomerTrackingPage() {
   const { shipmentId } = useParams<{ shipmentId: string }>();
-  const { pushToast } = useToast();
-  const [summaryLoading, setSummaryLoading] = useState(false);
-  const [summaryResult, setSummaryResult] = useState<AgentRunPayload | null>(null);
-
-  async function handleSummarize() {
-    setSummaryLoading(true);
-    try {
-      const res = await apiRequest<AgentRunPayload>('/ai/agents/delivery-status', {
-        method: 'POST',
-        body: { shipmentId },
-      });
-      setSummaryResult(res.data);
-    } catch (error) {
-      pushToast({
-        variant: 'error',
-        title: 'Could not summarize status',
-        description: getErrorMessage(error),
-      });
-    } finally {
-      setSummaryLoading(false);
-    }
-  }
+  const { openAgent } = useOrbitAi();
 
   const query = useQuery({
     queryKey: ['tracking-shipment', shipmentId],
@@ -94,23 +71,14 @@ export default function CustomerTrackingPage() {
             <Button
               size="sm"
               variant="outline"
-              disabled={summaryLoading}
-              onClick={() => void handleSummarize()}
+              onClick={() => openAgent({ agent: 'delivery-status', shipmentId })}
             >
-              {summaryLoading ? 'Summarizing...' : 'Summarize Status'}
+              Summarize Status
             </Button>
             <StatusBadge status={data.status} />
           </div>
         }
       />
-
-      {summaryResult && (
-        <AgentResultPanel
-          title="Delivery Status Summary"
-          result={summaryResult}
-          onClose={() => setSummaryResult(null)}
-        />
-      )}
 
       {data.locationVisible && data.latestLocation ? (
         <div className="space-y-3">
