@@ -15,7 +15,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
             gcTime: 10 * 60_000,
             retry: 1,
             refetchOnWindowFocus: false,
-            refetchOnMount: false,
+            refetchOnMount: true,
           },
         },
       }),
