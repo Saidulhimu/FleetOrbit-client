@@ -65,7 +65,7 @@ export const ROLE_NAVIGATION: Record<Role, NavItem[]> = {
   FLEET_MANAGER: [
     { label: 'Dashboard', href: '/fleet/dashboard', icon: LayoutDashboard },
     { label: 'Vehicles', href: '/fleet/vehicles', icon: Truck },
-    { label: 'Drivers', href: '/fleet/drivers', icon: Users },
+    { label: 'Driver Licences', href: '/fleet/drivers', icon: Users },
     { label: 'Maintenance', href: '/fleet/maintenance', icon: Wrench },
     { label: 'Documents', href: '/fleet/documents', icon: FileCheck2 },
     { label: 'Reports', href: '/fleet/reports', icon: BarChart3 },
