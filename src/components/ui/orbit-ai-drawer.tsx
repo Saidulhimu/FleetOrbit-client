@@ -5,12 +5,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
-  CheckCircle2,
-  Database,
+  ChevronRight,
   FileText,
-  Layers,
-  MessageSquareText,
-  RefreshCw,
+  Loader2,
+  MessageSquare,
   Send,
   Truck,
   Wrench,
@@ -101,54 +99,37 @@ interface AgentResponse<TMeta = Record<string, unknown>> {
 }
 
 const ROLE_PROMPTS: Record<Role, string[]> = {
-  ADMIN: ['Vehicles in maintenance', 'Unassigned loads summary', 'Expired driver licences'],
-  DISPATCHER: ['Vehicles in maintenance', 'Unassigned loads summary', 'Available drivers & trucks'],
-  FLEET_MANAGER: ['Overdue service alerts', 'Missing vehicle documents', 'Expiring driver licences'],
-  DRIVER: ['My active trip status', 'My licence validity'],
-  CUSTOMER: ['My latest shipment status', 'Check payment status'],
+  ADMIN: ['Vehicles in maintenance', 'Unassigned shipments', 'Expired licences'],
+  DISPATCHER: ['Vehicles in maintenance', 'Unassigned shipments', 'Available drivers'],
+  FLEET_MANAGER: ['Overdue service alerts', 'Missing vehicle records', 'Expiring licences'],
+  DRIVER: ['Active trip status', 'Licence expiry'],
+  CUSTOMER: ['Latest shipment status', 'Payment status'],
 };
 
-function ModeBadge({ mode, provider, model, cached }: { mode: 'live' | 'fallback'; provider?: string; model?: string; cached?: boolean }) {
+function StatusTag({
+  mode,
+  model,
+  cached,
+}: {
+  mode: 'live' | 'fallback';
+  model?: string;
+  cached?: boolean;
+}) {
   const isLive = mode === 'live';
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-slate-500">
       <span
-        className={cn(
-          'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold',
-          isLive ? 'bg-emerald-50 text-emerald-text' : 'bg-slate-200/80 text-slate-700',
-        )}
-      >
-        {isLive ? <CheckCircle2 className="h-3 w-3" /> : <Database className="h-3 w-3" />}
-        {isLive ? `Live · ${provider ?? 'AI'}${model ? ` (${model})` : ''}` : 'Verified Fallback'}
-      </span>
-      {cached && (
-        <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-electric-blue">
-          Cached
-        </span>
-      )}
-    </div>
-  );
-}
-
-function AgentSkeleton() {
-  return (
-    <div className="animate-pulse space-y-2.5 rounded-lg border border-slate-200 bg-white p-3.5">
-      <div className="h-3 w-2/5 rounded bg-slate-200" />
-      <div className="h-3 w-full rounded bg-slate-100" />
-      <div className="h-3 w-5/6 rounded bg-slate-100" />
-      <div className="grid grid-cols-3 gap-2 pt-1">
-        <div className="h-10 rounded bg-slate-100" />
-        <div className="h-10 rounded bg-slate-100" />
-        <div className="h-10 rounded bg-slate-100" />
-      </div>
-    </div>
+        className={cn('h-1.5 w-1.5 rounded-full', isLive ? 'bg-emerald-600' : 'bg-slate-400')}
+      />
+      {isLive ? (model ? `Live · ${model}` : 'Live') : 'Fallback · DB records'}
+      {cached ? ' · cached' : ''}
+    </span>
   );
 }
 
 /**
- * Unified OrbitAI Operations Hub:
- * - "Agents" tab houses role-scoped EJP-14 bounded agents with structured proof & 1-click actions.
- * - "Ask" tab provides fast role-scoped Q&A backed by parallel live PostgreSQL snapshots.
+ * Clean, light, content-hugging OrbitAI assistant panel matching the rest
+ * of the FleetOrbit workspace without heavy dark chrome or empty voids.
  */
 export function OrbitAiDrawer() {
   const { user } = useAuth();
@@ -161,7 +142,7 @@ export function OrbitAiDrawer() {
     {
       id: 'welcome',
       sender: 'assistant',
-      text: 'Ask about live shipments, vehicles, maintenance, or driver readiness.',
+      text: 'Ask about your shipments, vehicles, maintenance, or licence status.',
     },
   ]);
   const [sending, setSending] = useState(false);
@@ -228,7 +209,7 @@ export function OrbitAiDrawer() {
       } catch (error) {
         pushToast({
           variant: 'error',
-          title: 'Agent could not run',
+          title: 'Could not run check',
           description: getErrorMessage(error),
         });
       } finally {
@@ -238,7 +219,6 @@ export function OrbitAiDrawer() {
     [customerShipmentId, pushToast],
   );
 
-  // Execute page-triggered agent runs automatically when a dashboard button opens OrbitAI.
   useEffect(() => {
     if (!trigger) return;
     const req = trigger;
@@ -343,10 +323,10 @@ export function OrbitAiDrawer() {
                 setSelectedEvidence(isActive ? null : ev);
               }}
               className={cn(
-                'inline-flex items-center gap-0.5 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium transition-colors',
+                'inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-mono text-[10px] transition-colors',
                 isActive
-                  ? 'border-orbit-navy bg-orbit-navy text-white'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-orbit-navy',
+                  ? 'bg-orbit-navy text-white'
+                  : 'bg-slate-200/70 text-slate-600 hover:bg-slate-300/70 hover:text-orbit-navy',
               )}
             >
               <FileText className="h-2.5 w-2.5" />
@@ -362,101 +342,102 @@ export function OrbitAiDrawer() {
   const fleetHref = user?.role === 'ADMIN' ? '/admin' : '/fleet';
   const dispatchHref = user?.role === 'ADMIN' ? '/admin/trips' : '/dispatch/dispatch-board';
 
+  const hasResult =
+    (activeAgentKey === 'dispatch-fit' && Boolean(dispatchResult)) ||
+    (activeAgentKey === 'maintenance-brief' && Boolean(maintResult)) ||
+    (activeAgentKey === 'delivery-status' && Boolean(customerResult));
+
   return (
     <>
       {!open && (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed right-5 bottom-5 z-40 inline-flex h-10 items-center gap-2 rounded-xl border border-slate-700/70 bg-orbit-navy px-4 text-xs font-semibold text-white shadow-[0_10px_28px_-8px_rgba(11,27,51,0.5)] transition-all hover:-translate-y-0.5 hover:bg-[#142c52]"
-          aria-label="Open OrbitAI workspace assistant"
+          className="fixed right-5 bottom-5 z-40 inline-flex h-9 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-orbit-navy shadow-sm transition-colors hover:bg-slate-50"
+          aria-label="Open OrbitAI"
         >
-          <Layers className="h-3.5 w-3.5 text-emerald-live" aria-hidden="true" />
+          <MessageSquare className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
           <span>OrbitAI</span>
         </button>
       )}
 
       {open && (
         <div
-          className="fo-ai-enter fixed right-3 bottom-3 z-50 flex h-[540px] max-h-[calc(100vh-76px)] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_18px_50px_-14px_rgba(11,27,51,0.3)] sm:right-5 sm:bottom-5 sm:w-[410px]"
+          className={cn(
+            'fo-ai-enter fixed right-4 bottom-4 z-50 flex w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_12px_36px_-10px_rgba(15,23,42,0.18)] sm:right-5 sm:bottom-5 sm:w-[390px]',
+            tab === 'ask' ? 'h-[440px] max-h-[calc(100vh-80px)]' : 'max-h-[calc(100vh-80px)]',
+          )}
           role="dialog"
-          aria-label="OrbitAI Operations Hub"
+          aria-label="OrbitAI"
         >
-          {/* Header with Tabs */}
-          <div className="bg-orbit-navy px-3.5 pt-3 pb-2.5 text-white">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Layers className="h-4 w-4 text-emerald-live" aria-hidden="true" />
-                <div className="leading-tight">
-                  <h2 className="font-display text-xs font-semibold tracking-wide">
-                    OrbitAI Operations Hub
-                  </h2>
-                  <p className="text-[10px] text-slate-300">
-                    Evidence-backed agents &amp; quick assistant
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded-md p-1 text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
-                aria-label="Close OrbitAI"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-2.5 grid grid-cols-2 rounded-lg bg-white/10 p-0.5">
-              <button
-                type="button"
-                onClick={() => setTab('agents')}
-                className={cn(
-                  'inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-[11px] font-semibold transition-all',
-                  tab === 'agents' ? 'bg-white text-orbit-navy' : 'text-slate-200 hover:text-white',
-                )}
-              >
-                <Layers className="h-3 w-3" />
-                Agents
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab('ask')}
-                className={cn(
-                  'inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-[11px] font-semibold transition-all',
-                  tab === 'ask' ? 'bg-white text-orbit-navy' : 'text-slate-200 hover:text-white',
-                )}
-              >
-                <MessageSquareText className="h-3 w-3" />
-                Ask Assistant
-              </button>
-            </div>
+          {/* Minimal Light Header */}
+          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2.5">
+            <span className="font-display text-sm font-semibold text-orbit-navy">OrbitAI</span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="rounded p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-orbit-navy"
+              aria-label="Close OrbitAI"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
-          {/* AGENTS TAB */}
+          {/* Clean Underline Tabs */}
+          <div className="flex border-b border-slate-200 px-4">
+            <button
+              type="button"
+              onClick={() => setTab('agents')}
+              className={cn(
+                '-mb-px mr-5 border-b-2 py-2 text-xs font-semibold transition-colors',
+                tab === 'agents'
+                  ? 'border-orbit-navy text-orbit-navy'
+                  : 'border-transparent text-slate-500 hover:text-orbit-navy',
+              )}
+            >
+              Tools
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('ask')}
+              className={cn(
+                '-mb-px border-b-2 py-2 text-xs font-semibold transition-colors',
+                tab === 'ask'
+                  ? 'border-orbit-navy text-orbit-navy'
+                  : 'border-transparent text-slate-500 hover:text-orbit-navy',
+              )}
+            >
+              Chat
+            </button>
+          </div>
+
+          {/* TOOLS TAB */}
           {tab === 'agents' && (
-            <div className="flex-1 space-y-3 overflow-y-auto bg-[#f6f8fb] p-3">
-              {/* Role-specific Agent Launchers */}
+            <div className="flex-1 space-y-3 overflow-y-auto p-3.5">
+              {/* Compact Command Rows */}
               {(canDispatch || canFleet) && (
-                <div className={cn('grid gap-2', canDispatch && canFleet ? 'grid-cols-2' : 'grid-cols-1')}>
+                <div className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
                   {canDispatch && (
                     <button
                       type="button"
                       disabled={agentBusy !== null}
                       onClick={() => void runAgent('dispatch-fit')}
-                      className={cn(
-                        'flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-xs transition-all',
-                        activeAgentKey === 'dispatch-fit'
-                          ? 'border-orbit-navy bg-white ring-1 ring-orbit-navy/15'
-                          : 'border-slate-200 bg-white hover:border-slate-300',
-                      )}
+                      className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors hover:bg-slate-50 disabled:opacity-60"
                     >
-                      <span className="inline-flex items-center gap-2 font-semibold text-orbit-navy">
-                        <Truck className="h-3.5 w-3.5 text-electric-blue" />
-                        Load Fit Agent
-                      </span>
-                      <RefreshCw
-                        className={cn('h-3 w-3 text-slate-400', agentBusy === 'dispatch-fit' && 'animate-spin')}
-                      />
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <Truck className="h-4 w-4 shrink-0 text-slate-500" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-orbit-navy">Check load fit</p>
+                          <p className="truncate text-[11px] text-slate-500">
+                            Match eligible vehicle &amp; driver for unassigned loads
+                          </p>
+                        </div>
+                      </div>
+                      {agentBusy === 'dispatch-fit' ? (
+                        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-slate-400" />
+                      ) : (
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      )}
                     </button>
                   )}
 
@@ -465,30 +446,32 @@ export function OrbitAiDrawer() {
                       type="button"
                       disabled={agentBusy !== null}
                       onClick={() => void runAgent('maintenance-brief')}
-                      className={cn(
-                        'flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-xs transition-all',
-                        activeAgentKey === 'maintenance-brief'
-                          ? 'border-orbit-navy bg-white ring-1 ring-orbit-navy/15'
-                          : 'border-slate-200 bg-white hover:border-slate-300',
-                      )}
+                      className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors hover:bg-slate-50 disabled:opacity-60"
                     >
-                      <span className="inline-flex items-center gap-2 font-semibold text-orbit-navy">
-                        <Wrench className="h-3.5 w-3.5 text-signal-orange" />
-                        Readiness Brief
-                      </span>
-                      <RefreshCw
-                        className={cn('h-3 w-3 text-slate-400', agentBusy === 'maintenance-brief' && 'animate-spin')}
-                      />
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <Wrench className="h-4 w-4 shrink-0 text-slate-500" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-orbit-navy">
+                            Maintenance &amp; readiness
+                          </p>
+                          <p className="truncate text-[11px] text-slate-500">
+                            Overdue service, missing fields &amp; expiring licences
+                          </p>
+                        </div>
+                      </div>
+                      {agentBusy === 'maintenance-brief' ? (
+                        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-slate-400" />
+                      ) : (
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      )}
                     </button>
                   )}
                 </div>
               )}
 
               {isCustomer && (
-                <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
-                  <p className="text-[11px] font-semibold text-orbit-navy">
-                    Delivery Status Brief
-                  </p>
+                <div className="space-y-2 rounded-lg border border-slate-200 p-3">
+                  <p className="text-xs font-semibold text-orbit-navy">Delivery summary</p>
                   <div className="flex items-center gap-2">
                     <Select
                       value={customerShipmentId}
@@ -511,48 +494,39 @@ export function OrbitAiDrawer() {
                       disabled={!customerShipmentId || agentBusy !== null}
                       onClick={() => void runAgent('delivery-status')}
                     >
-                      {agentBusy === 'delivery-status' ? '...' : 'Summarize'}
+                      {agentBusy === 'delivery-status' ? '...' : 'Run'}
                     </Button>
                   </div>
                 </div>
               )}
 
               {isDriver && (
-                <div className="space-y-2.5 rounded-lg border border-slate-200 bg-white p-4 text-xs">
-                  <p className="font-semibold text-orbit-navy">Fast Road Workspace</p>
-                  <p className="text-slate-600">
-                    Use one-click trip actions for safe on-road updates. Switch to{' '}
-                    <strong>Ask Assistant</strong> for quick questions about your trip or licence.
-                  </p>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <Link
-                      href="/driver/active-trip"
-                      onClick={() => setOpen(false)}
-                      className="inline-flex h-8 items-center gap-1 rounded-md bg-orbit-navy px-3 text-[11px] font-semibold text-white"
-                    >
-                      Active Trip <ArrowRight className="h-3 w-3" />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setTab('ask')}
-                      className="inline-flex h-8 items-center rounded-md border border-slate-200 px-3 text-[11px] font-medium text-orbit-navy hover:bg-slate-50"
-                    >
-                      Ask Assistant
-                    </button>
-                  </div>
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs">
+                  <p className="text-slate-600">Use Active Trip for fast on-road updates.</p>
+                  <Link
+                    href="/driver/active-trip"
+                    onClick={() => setOpen(false)}
+                    className="inline-flex shrink-0 items-center gap-1 font-semibold text-orbit-navy hover:underline"
+                  >
+                    Open <ArrowRight className="h-3 w-3" />
+                  </Link>
                 </div>
               )}
 
-              {agentBusy && <AgentSkeleton />}
+              {/* Active Result Area */}
+              {agentBusy && (
+                <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500" />
+                  Checking live records...
+                </div>
+              )}
 
-              {/* DISPATCH FIT RESULT */}
-              {!agentBusy && activeAgentKey === 'dispatch-fit' && dispatchResult && (
-                <div className="fo-page-enter space-y-2.5 rounded-lg border border-slate-200 bg-white p-3.5 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="font-semibold text-orbit-navy">Dispatch &amp; Load Fit</span>
-                    <ModeBadge
+              {!agentBusy && hasResult && activeAgentKey === 'dispatch-fit' && dispatchResult && (
+                <div className="fo-page-enter space-y-2.5 border-t border-slate-200 pt-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-orbit-navy">Load Fit Result</span>
+                    <StatusTag
                       mode={dispatchResult.mode}
-                      provider={dispatchResult.provider}
                       model={dispatchResult.model}
                       cached={dispatchResult.cached}
                     />
@@ -560,24 +534,20 @@ export function OrbitAiDrawer() {
                   <p className="leading-relaxed text-slate-700">{dispatchResult.output.summary}</p>
 
                   {dispatchResult.meta?.topMatch && (
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5">
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-text">
-                            Recommended Match
-                          </p>
-                          <p className="font-semibold text-orbit-navy">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-orbit-navy">
                             {dispatchResult.meta.topMatch.vehicleName}
                           </p>
-                          <p className="font-mono text-[10px] text-slate-600">
-                            {dispatchResult.meta.topMatch.regNo} ·{' '}
-                            {dispatchResult.meta.topMatch.remainingWeightKg} kg remaining
+                          <p className="font-mono text-[10px] text-slate-500">
+                            {dispatchResult.meta.topMatch.remainingWeightKg} kg free
                             {dispatchResult.meta.topMatch.driverName
-                              ? ` · Driver: ${dispatchResult.meta.topMatch.driverName}`
+                              ? ` · ${dispatchResult.meta.topMatch.driverName}`
                               : ''}
                           </p>
                         </div>
-                        <span className="rounded-md bg-white px-2 py-1 font-mono text-[11px] font-bold text-emerald-text shadow-xs">
+                        <span className="shrink-0 font-mono text-xs font-semibold text-emerald-text">
                           {dispatchResult.meta.topMatch.weightUtilizationPct}%
                         </span>
                       </div>
@@ -594,19 +564,17 @@ export function OrbitAiDrawer() {
                               vehicleName: m.vehicleName,
                               driverName: m.driverName,
                             });
+                            setOpen(false);
                             if (applied) {
-                              setOpen(false);
                               pushToast({
                                 variant: 'success',
-                                title: `Applied ${m.vehicleName}`,
-                                description: 'Review capacity ring and click Assign Trip.',
+                                title: `Selected ${m.vehicleName}`,
+                                description: 'Review load gauge and click Assign Trip.',
                               });
-                            } else {
-                              setOpen(false);
                             }
                           }}
                         >
-                          Apply to Dispatch Board
+                          Apply to Board
                         </Button>
                         <Link
                           href={dispatchHref}
@@ -622,46 +590,41 @@ export function OrbitAiDrawer() {
                   {dispatchResult.meta?.excludedVehicles &&
                     dispatchResult.meta.excludedVehicles.length > 0 && (
                       <div className="space-y-1">
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                        <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
                           Excluded ({dispatchResult.meta.excludedCount})
                         </p>
                         {dispatchResult.meta.excludedVehicles.map((ex) => (
-                          <div
-                            key={ex.regNo}
-                            className="rounded border border-red-100 bg-red-50/50 px-2.5 py-1.5 text-[11px] text-slate-700"
-                          >
-                            <span className="font-semibold text-orbit-navy">{ex.vehicleName}</span>:{' '}
+                          <p key={ex.regNo} className="text-[11px] text-slate-600">
+                            <span className="font-medium text-orbit-navy">{ex.vehicleName}:</span>{' '}
                             {ex.reasons.join('; ')}
-                          </div>
+                          </p>
                         ))}
                       </div>
                     )}
 
-                  {dispatchResult.output.suggestions.map((s, idx) => (
-                    <div
-                      key={`${idx}-${s.evidenceIds.join('-')}`}
-                      className="rounded border border-slate-200 bg-canvas px-2.5 py-2 text-[11px] text-slate-800"
-                    >
-                      <p>{s.text}</p>
-                      {renderEvidenceButtons(s, dispatchResult.evidence)}
-                    </div>
-                  ))}
-                  <p className="text-[10px] text-muted">
-                    Updated {formatDateTime(dispatchResult.generatedAt)}
+                  <ul className="space-y-1.5">
+                    {dispatchResult.output.suggestions.map((s, idx) => (
+                      <li
+                        key={`${idx}-${s.evidenceIds.join('-')}`}
+                        className="rounded-md bg-slate-50 px-2.5 py-2 text-[11px] text-slate-700"
+                      >
+                        <p>{s.text}</p>
+                        {renderEvidenceButtons(s, dispatchResult.evidence)}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-[10px] text-slate-400">
+                    {formatDateTime(dispatchResult.generatedAt)}
                   </p>
                 </div>
               )}
 
-              {/* MAINTENANCE BRIEF RESULT */}
-              {!agentBusy && activeAgentKey === 'maintenance-brief' && maintResult && (
-                <div className="fo-page-enter space-y-2.5 rounded-lg border border-slate-200 bg-white p-3.5 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="font-semibold text-orbit-navy">
-                      Maintenance &amp; Exceptions
-                    </span>
-                    <ModeBadge
+              {!agentBusy && hasResult && activeAgentKey === 'maintenance-brief' && maintResult && (
+                <div className="fo-page-enter space-y-2.5 border-t border-slate-200 pt-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-orbit-navy">Readiness Summary</span>
+                    <StatusTag
                       mode={maintResult.mode}
-                      provider={maintResult.provider}
                       model={maintResult.model}
                       cached={maintResult.cached}
                     />
@@ -672,14 +635,14 @@ export function OrbitAiDrawer() {
                       {[
                         { label: 'In Maint.', val: maintResult.meta.inMaintenance },
                         { label: 'Overdue', val: maintResult.meta.overdueServices },
-                        { label: 'Missing Info', val: maintResult.meta.missingFields },
+                        { label: 'Missing', val: maintResult.meta.missingFields },
                         { label: 'Licences', val: maintResult.meta.expiredOrExpiringLicences },
                         { label: 'Exceptions', val: maintResult.meta.openExceptions },
                         { label: 'Delayed', val: maintResult.meta.delayedShipments },
                       ].map((m) => (
-                        <div key={m.label} className="rounded border border-slate-200 bg-canvas py-1.5">
-                          <p className="font-mono text-sm font-bold text-orbit-navy">{m.val}</p>
-                          <p className="text-[9px] text-muted">{m.label}</p>
+                        <div key={m.label} className="rounded-md bg-slate-50 py-1.5">
+                          <p className="font-mono text-sm font-semibold text-orbit-navy">{m.val}</p>
+                          <p className="text-[9px] text-slate-500">{m.label}</p>
                         </div>
                       ))}
                     </div>
@@ -687,112 +650,102 @@ export function OrbitAiDrawer() {
 
                   <p className="leading-relaxed text-slate-700">{maintResult.output.summary}</p>
 
-                  {maintResult.output.suggestions.map((s, idx) => (
-                    <div
-                      key={`${idx}-${s.evidenceIds.join('-')}`}
-                      className="rounded border border-slate-200 bg-canvas px-2.5 py-2 text-[11px] text-slate-800"
-                    >
-                      <p>{s.text}</p>
-                      {renderEvidenceButtons(s, maintResult.evidence)}
-                    </div>
-                  ))}
+                  <ul className="space-y-1.5">
+                    {maintResult.output.suggestions.map((s, idx) => (
+                      <li
+                        key={`${idx}-${s.evidenceIds.join('-')}`}
+                        className="rounded-md bg-slate-50 px-2.5 py-2 text-[11px] text-slate-700"
+                      >
+                        <p>{s.text}</p>
+                        {renderEvidenceButtons(s, maintResult.evidence)}
+                      </li>
+                    ))}
+                  </ul>
 
-                  <div className="flex flex-wrap gap-2 pt-1">
+                  <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-medium">
                     <Link
                       href={`${fleetHref}/vehicles`}
                       onClick={() => setOpen(false)}
-                      className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-medium text-orbit-navy hover:bg-slate-100"
+                      className="text-electric-blue hover:underline"
                     >
                       Vehicles →
                     </Link>
                     <Link
                       href={`${fleetHref}/maintenance`}
                       onClick={() => setOpen(false)}
-                      className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-medium text-orbit-navy hover:bg-slate-100"
+                      className="text-electric-blue hover:underline"
                     >
                       Maintenance →
                     </Link>
                     <Link
                       href={`${fleetHref}/drivers`}
                       onClick={() => setOpen(false)}
-                      className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-medium text-orbit-navy hover:bg-slate-100"
+                      className="text-electric-blue hover:underline"
                     >
                       Driver Licences →
                     </Link>
                   </div>
 
                   {maintResult.disclaimer && (
-                    <p className="border-t border-slate-100 pt-2 text-[10px] text-muted">
+                    <p className="border-t border-slate-100 pt-2 text-[10px] text-slate-400">
                       {maintResult.disclaimer}
                     </p>
                   )}
                 </div>
               )}
 
-              {/* CUSTOMER STATUS RESULT */}
-              {!agentBusy && activeAgentKey === 'delivery-status' && customerResult && (
-                <div className="fo-page-enter space-y-2.5 rounded-lg border border-slate-200 bg-white p-3.5 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+              {!agentBusy && hasResult && activeAgentKey === 'delivery-status' && customerResult && (
+                <div className="fo-page-enter space-y-2.5 border-t border-slate-200 pt-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-orbit-navy">Shipment Summary</span>
-                    <ModeBadge
+                    <StatusTag
                       mode={customerResult.mode}
-                      provider={customerResult.provider}
                       model={customerResult.model}
                       cached={customerResult.cached}
                     />
                   </div>
                   <p className="leading-relaxed text-slate-700">{customerResult.output.summary}</p>
-                  {customerResult.output.suggestions.map((s, idx) => (
-                    <div
-                      key={`${idx}-${s.evidenceIds.join('-')}`}
-                      className="rounded border border-slate-200 bg-canvas px-2.5 py-2 text-[11px] text-slate-800"
-                    >
-                      <p>{s.text}</p>
-                      {renderEvidenceButtons(s, customerResult.evidence)}
-                    </div>
-                  ))}
-                  <p className="text-[10px] text-muted">
-                    Updated {formatDateTime(customerResult.generatedAt)}
+                  <ul className="space-y-1.5">
+                    {customerResult.output.suggestions.map((s, idx) => (
+                      <li
+                        key={`${idx}-${s.evidenceIds.join('-')}`}
+                        className="rounded-md bg-slate-50 px-2.5 py-2 text-[11px] text-slate-700"
+                      >
+                        <p>{s.text}</p>
+                        {renderEvidenceButtons(s, customerResult.evidence)}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-[10px] text-slate-400">
+                    {formatDateTime(customerResult.generatedAt)}
                   </p>
                 </div>
               )}
 
               {selectedEvidence && (
-                <div className="rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-[11px] text-slate-700">
+                <div className="rounded-md border border-slate-200 bg-slate-50 p-2.5 text-[11px] text-slate-700">
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-semibold text-orbit-navy">
-                      Verified Source {selectedEvidence.id}
-                      {selectedEvidence.category ? ` · ${selectedEvidence.category}` : ''}
+                      Source {selectedEvidence.id}
                     </span>
                     <button
                       type="button"
                       onClick={() => setSelectedEvidence(null)}
-                      className="text-[10px] text-muted hover:text-orbit-navy"
+                      className="text-[10px] text-slate-500 hover:text-orbit-navy"
                     >
-                      Hide
+                      Close
                     </button>
                   </div>
                   <p className="mt-1">{selectedEvidence.text}</p>
                 </div>
               )}
-
-              {!agentBusy &&
-                !dispatchResult &&
-                !maintResult &&
-                !customerResult &&
-                !isDriver && (
-                  <p className="rounded-lg border border-dashed border-slate-300 bg-white/70 px-4 py-8 text-center text-xs text-muted">
-                    Choose an agent above to inspect live verified evidence and get instant
-                    recommendations.
-                  </p>
-                )}
             </div>
           )}
 
-          {/* ASK ASSISTANT TAB */}
+          {/* CHAT TAB */}
           {tab === 'ask' && (
             <>
-              <div ref={scrollRef} className="flex-1 space-y-2.5 overflow-y-auto bg-[#f6f8fb] p-3">
+              <div ref={scrollRef} className="flex-1 space-y-2.5 overflow-y-auto bg-slate-50/70 p-3">
                 {messages.map((entry) => (
                   <div
                     key={entry.id}
@@ -803,7 +756,7 @@ export function OrbitAiDrawer() {
                         'max-w-[86%] rounded-lg px-3 py-2 text-[13px] leading-snug',
                         entry.sender === 'user'
                           ? 'bg-orbit-navy text-white'
-                          : 'border border-slate-200 bg-white text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)]',
+                          : 'border border-slate-200 bg-white text-slate-800',
                       )}
                     >
                       <p className="whitespace-pre-wrap">{entry.text}</p>
@@ -820,18 +773,13 @@ export function OrbitAiDrawer() {
                               Confirm Draft
                             </Button>
                           ) : (
-                            <div className="mt-2 flex flex-wrap items-center gap-2.5 text-[11px]">
-                              <p className="inline-flex items-center gap-1 font-medium text-status-success">
-                                <CheckCircle2 className="h-3 w-3" /> Confirmed
-                              </p>
-                              <Link
-                                href="/dispatch/dispatch-board"
-                                onClick={() => setOpen(false)}
-                                className="font-semibold text-electric-blue hover:underline"
-                              >
-                                Dispatch Board →
-                              </Link>
-                            </div>
+                            <Link
+                              href="/dispatch/dispatch-board"
+                              onClick={() => setOpen(false)}
+                              className="mt-2 inline-block text-[11px] font-semibold text-electric-blue hover:underline"
+                            >
+                              Open Dispatch Board →
+                            </Link>
                           )}
                         </div>
                       )}
@@ -846,7 +794,7 @@ export function OrbitAiDrawer() {
                         key={q}
                         type="button"
                         onClick={() => void submitPrompt(q)}
-                        className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:border-orbit-navy/40 hover:text-orbit-navy"
+                        className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-600 transition-colors hover:border-slate-300 hover:text-orbit-navy"
                       >
                         {q}
                       </button>
@@ -855,15 +803,14 @@ export function OrbitAiDrawer() {
                 )}
 
                 {sending && (
-                  <div className="flex justify-start">
-                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
-                      Reading live records...
-                    </div>
+                  <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Thinking...
                   </div>
                 )}
               </div>
 
-              <div className="border-t border-slate-200 bg-white px-3 pt-2.5 pb-2">
+              <div className="border-t border-slate-200 bg-white p-2.5">
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -875,22 +822,19 @@ export function OrbitAiDrawer() {
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Ask a question..."
-                    className="h-9 rounded-md border-slate-300 bg-white px-2.5 text-[13px] focus:border-orbit-navy"
+                    className="h-8.5 rounded-md border-slate-300 bg-white px-2.5 text-[13px]"
                     disabled={sending}
                   />
                   <Button
                     type="submit"
                     size="sm"
-                    className="h-9 w-9 shrink-0 rounded-md bg-orbit-navy p-0 hover:bg-[#142c52]"
+                    className="h-8.5 w-8.5 shrink-0 rounded-md bg-orbit-navy p-0 hover:bg-[#142c52]"
                     disabled={sending || !input.trim()}
                     aria-label="Send message"
                   >
                     <Send className="h-3.5 w-3.5" />
                   </Button>
                 </form>
-                <p className="mt-1 text-center text-[10px] text-slate-400">
-                  Live read-only snapshot · mutations require confirmation.
-                </p>
               </div>
             </>
           )}
