@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, CheckCheck, LogOut, Menu, X } from 'lucide-react';
-import { ROLE_NAVIGATION } from '@/config/navigation';
+import { ROLE_NAVIGATION_GROUPS } from '@/config/navigation';
 import { queryKeys } from '@/lib/query-keys';
 import { notificationsService } from '@/services';
 import { OrbitAiProvider } from '@/components/ai/orbit-ai-context';
@@ -103,8 +103,14 @@ export function AppShell({
     );
   }
 
-  const navItems = ROLE_NAVIGATION[user.role];
+  const navGroups = ROLE_NAVIGATION_GROUPS[user.role];
   const unreadCount = notificationsQuery.data?.data.unreadCount ?? 0;
+  const userInitials = user.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
 
   async function handleLogout() {
     loggingOutRef.current = true;
@@ -115,7 +121,7 @@ export function AppShell({
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-orbit-navy text-white">
-      <div className="flex h-[74px] items-center justify-between border-b border-white/10 px-4">
+      <div className="flex h-[68px] items-center justify-between border-b border-white/10 px-4">
         <Link href="/" className="block min-w-0">
           <FleetOrbitLogo variant="light" size="sm" />
           <p className="mt-0.5 pl-1 font-mono text-[10px] uppercase tracking-wider text-emerald-live/90">
@@ -132,39 +138,57 @@ export function AppShell({
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Primary navigation">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              prefetch
-              onClick={() => setSidebarOpen(false)}
-              className={cn(
-                'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150',
-                active
-                  ? 'bg-electric-blue text-white shadow-sm shadow-blue-950/30'
-                  : 'text-slate-200 hover:translate-x-0.5 hover:bg-white/10 hover:text-white',
-              )}
-            >
-              <Icon className={cn('h-4 w-4 shrink-0 transition-transform duration-150', !active && 'group-hover:scale-105')} aria-hidden="true" />
-              <span className="truncate">{item.label}</span>
-            </Link>
-          );
-        })}
+      <nav
+        className="fo-sidebar-scroll flex-1 space-y-4 overflow-y-auto px-3 py-3.5"
+        aria-label="Primary navigation"
+      >
+        {navGroups.map((group) => (
+          <div key={group.heading} className="space-y-0.5">
+            <p className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400/90">
+              {group.heading}
+            </p>
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch
+                  onClick={() => setSidebarOpen(false)}
+                  className={cn(
+                    'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-150',
+                    active
+                      ? 'bg-electric-blue text-white shadow-sm shadow-blue-950/30'
+                      : 'text-slate-300 hover:bg-white/10 hover:text-white',
+                  )}
+                >
+                  <Icon
+                    className={cn('h-4 w-4 shrink-0', active ? 'text-white' : 'text-slate-400 group-hover:text-white')}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
-      <div className="border-t border-white/10 p-4">
-        <div className="mb-3 truncate text-xs text-slate-300">
-          <p className="truncate font-semibold text-white">{user.name}</p>
-          <p className="truncate font-mono text-[11px]">{user.email}</p>
+      <div className="border-t border-white/10 p-3.5">
+        <div className="mb-2.5 flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold text-white">
+            {userInitials || 'U'}
+          </span>
+          <div className="min-w-0 flex-1 text-xs">
+            <p className="truncate font-semibold text-white">{user.name}</p>
+            <p className="truncate font-mono text-[10px] text-slate-400">{user.email}</p>
+          </div>
         </div>
         <button
           type="button"
           onClick={() => void handleLogout()}
-          className="flex w-full items-center justify-center gap-2 rounded-md border border-white/20 px-3 py-2 text-xs font-medium text-white hover:bg-white/10"
+          className="flex w-full items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           Sign Out
