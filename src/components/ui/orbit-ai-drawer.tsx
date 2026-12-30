@@ -154,6 +154,7 @@ export function OrbitAiDrawer() {
   const [customerResult, setCustomerResult] = useState<AgentResponse | null>(null);
   const [customerShipmentId, setCustomerShipmentId] = useState('');
   const [selectedEvidence, setSelectedEvidence] = useState<EvidenceItem | null>(null);
+  const [showAllFacts, setShowAllFacts] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -747,6 +748,46 @@ export function OrbitAiDrawer() {
                   <p className="mt-1">{selectedEvidence.text}</p>
                 </div>
               )}
+
+              {!agentBusy &&
+                hasResult &&
+                (() => {
+                  const activeFacts =
+                    activeAgentKey === 'dispatch-fit'
+                      ? (dispatchResult?.evidence ?? [])
+                      : activeAgentKey === 'maintenance-brief'
+                        ? (maintResult?.evidence ?? [])
+                        : (customerResult?.evidence ?? []);
+                  if (activeFacts.length === 0) return null;
+                  return (
+                    <div className="border-t border-slate-200 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowAllFacts((prev) => !prev)}
+                        className="text-[11px] font-medium text-slate-600 hover:text-orbit-navy hover:underline"
+                      >
+                        {showAllFacts
+                          ? 'Hide verified facts'
+                          : `View all verified facts (${activeFacts.length})`}
+                      </button>
+                      {showAllFacts && (
+                        <ul className="mt-2 space-y-1">
+                          {activeFacts.map((ev) => (
+                            <li
+                              key={ev.id}
+                              className="rounded border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-700"
+                            >
+                              <span className="mr-1.5 font-mono font-semibold text-orbit-navy">
+                                {ev.id}
+                              </span>
+                              {ev.text}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })()}
             </div>
           )}
 
