@@ -87,12 +87,11 @@ export default function DriverDashboardPage() {
   const allShipments = shipmentsQuery.data?.data ?? [];
   const deliveredCount = allShipments.filter((s) => s.status === 'DELIVERED').length;
 
-  const latestVehicleTrip = active ?? completedTrips[0] ?? allTrips.find((t) => t.vehicle);
-  const currentOdometer =
-    latestVehicleTrip?.vehicle?.odometerKm ?? latestVehicleTrip?.endOdoKm ?? null;
-  const vehicleLabel = latestVehicleTrip?.vehicle
-    ? `${latestVehicleTrip.vehicle.name} (${latestVehicleTrip.vehicle.regNo})`
-    : 'No vehicle assigned';
+  const activeVehicle = active?.vehicle ?? null;
+  const activeOdometer = activeVehicle?.odometerKm ?? null;
+  const vehicleLabel = activeVehicle
+    ? `${activeVehicle.name} (${activeVehicle.regNo})`
+    : 'Assigned per trip by dispatch';
 
   const profile = profileQuery.data?.data ?? null;
   const licenceDaysLeft = profile ? getDaysUntil(profile.licenceExpiry) : null;
@@ -104,7 +103,7 @@ export default function DriverDashboardPage() {
     <div className="space-y-6">
       <PageHeader
         title="Driver Overview"
-        description="Your current assignment, delivery record, licence validity, and vehicle odometer."
+        description="Your current assignment, delivery record, licence validity, and assigned vehicle status."
       />
 
       {/* KPI Summary Strip */}
@@ -135,11 +134,13 @@ export default function DriverDashboardPage() {
 
         <Card className="p-4">
           <div className="flex items-center justify-between text-xs font-medium text-muted">
-            <span>Vehicle Odometer</span>
+            <span>{activeVehicle ? 'Vehicle Odometer' : 'Assigned Vehicle'}</span>
             <Gauge className="h-4 w-4 text-slate-400" />
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-orbit-navy">
-            {currentOdometer !== null ? `${currentOdometer.toLocaleString()} km` : '—'}
+            {activeVehicle && activeOdometer !== null
+              ? `${activeOdometer.toLocaleString()} km`
+              : 'None'}
           </p>
           <p className="mt-0.5 truncate text-[11px] text-muted">{vehicleLabel}</p>
         </Card>

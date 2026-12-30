@@ -22,6 +22,22 @@ interface VehiclePreset {
   maxVolumeL: string;
 }
 
+const OTHER_VALUE = '__OTHER__';
+
+const BRAND_MODELS: Record<string, string[]> = {
+  Toyota: ['Hiace Cargo', 'TownAce Van', 'LiteAce', 'Dyna 150', 'Dyna 300'],
+  Isuzu: ['NPR 71', 'NKR 55', 'NQR 75', 'FVR 34', 'D-Max Pickup'],
+  Hino: ['500 Series', '300 Series (Dutro)', 'FG8J', 'AK1J', '700 Series'],
+  Tata: ['Ace HT', 'Ace Gold', 'Super Ace', 'EX2 407', 'LPT 1109', 'Prima 2518'],
+  'Ashok Leyland': ['Partner 6-Tyre', 'Dost+', 'Bada Dost', 'Ecomet 1214', 'Boss 1115'],
+  'Mitsubishi Fuso': ['Canter FE83', 'Canter FE85', 'Fighter FK61', 'Super Great'],
+  Eicher: ['Pro 2049', 'Pro 2095XP', 'Pro 3015', 'Pro 1059'],
+  Suzuki: ['Super Carry', 'Every Cargo', 'Carry Truck'],
+  Mahindra: ['Bolero Pickup', 'Jeeto Plus', 'Furio 11'],
+};
+
+const BRAND_NAMES = Object.keys(BRAND_MODELS);
+
 const VEHICLE_PRESETS: VehiclePreset[] = [
   {
     id: 'van',
@@ -80,8 +96,6 @@ const VEHICLE_PRESETS: VehiclePreset[] = [
   },
 ];
 
-const MAKE_SUGGESTIONS = ['Isuzu', 'Toyota', 'Hino', 'Tata', 'Ashok Leyland', 'Mitsubishi Fuso', 'Suzuki', 'Eicher'];
-const MODEL_SUGGESTIONS = ['NPR 71', 'Hiace Cargo', '500 Series', 'Ace HT', 'Partner 6-Tyre', 'Canter FE83', 'Super Carry', 'Pro 2049'];
 const FLEET_NAME_SUGGESTIONS = VEHICLE_PRESETS.map((p) => p.fleetName);
 
 export default function NewVehiclePage() {
@@ -89,29 +103,64 @@ export default function NewVehiclePage() {
   const { pushToast } = useToast();
   const [activePreset, setActivePreset] = useState<string>('small-truck');
   const [regNo, setRegNo] = useState('');
-  const [name, setName] = useState('');
+  const [name, setName] = useState('Orbit Hauler 1000');
   const [type, setType] = useState<VehiclePreset['type']>('TRUCK_SMALL');
-  const [make, setMake] = useState('');
-  const [model, setModel] = useState('');
+  const [selectedMake, setSelectedMake] = useState<string>('Isuzu');
+  const [customMake, setCustomMake] = useState('');
+  const [selectedModel, setSelectedModel] = useState<string>('NPR 71');
+  const [customModel, setCustomModel] = useState('');
   const [requiredLicence, setRequiredLicence] = useState<VehiclePreset['requiredLicence']>('MEDIUM');
   const [maxWeightKg, setMaxWeightKg] = useState('1000');
   const [maxVolumeL, setMaxVolumeL] = useState('4000');
   const [odometerKm, setOdometerKm] = useState('0');
   const [submitting, setSubmitting] = useState(false);
 
+  const availableModels =
+    selectedMake !== OTHER_VALUE ? (BRAND_MODELS[selectedMake] ?? []) : [];
+
+  const resolvedMake = selectedMake === OTHER_VALUE ? customMake.trim() : selectedMake;
+  const resolvedModel =
+    selectedMake === OTHER_VALUE || selectedModel === OTHER_VALUE
+      ? customModel.trim()
+      : selectedModel;
+
   function applyPreset(preset: VehiclePreset) {
     setActivePreset(preset.id);
     setName(preset.fleetName);
     setType(preset.type);
-    setMake(preset.make);
-    setModel(preset.model);
+    setSelectedMake(preset.make);
+    setCustomMake('');
+    setSelectedModel(preset.model);
+    setCustomModel('');
     setRequiredLicence(preset.requiredLicence);
     setMaxWeightKg(preset.maxWeightKg);
     setMaxVolumeL(preset.maxVolumeL);
   }
 
+  function handleMakeChange(nextMake: string) {
+    setSelectedMake(nextMake);
+    if (nextMake === OTHER_VALUE) {
+      setSelectedModel(OTHER_VALUE);
+      setCustomModel('');
+    } else {
+      const models = BRAND_MODELS[nextMake] ?? [];
+      setSelectedModel(models[0] ?? OTHER_VALUE);
+      setCustomMake('');
+      setCustomModel('');
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!resolvedMake || !resolvedModel) {
+      pushToast({
+        variant: 'error',
+        title: 'Missing brand or model',
+        description: 'Select or enter both the vehicle brand and model.',
+      });
+      return;
+    }
+
     setSubmitting(true);
     try {
       await apiRequest('/vehicles', {
@@ -120,8 +169,8 @@ export default function NewVehiclePage() {
           regNo: regNo.trim().toUpperCase(),
           name: name.trim(),
           type,
-          make: make.trim(),
-          model: model.trim(),
+          make: resolvedMake,
+          model: resolvedModel,
           requiredLicence,
           maxWeightG: Math.round(Number(maxWeightKg) * 1000),
           maxVolumeMl: Math.round(Number(maxVolumeL) * 1000),
@@ -145,7 +194,7 @@ export default function NewVehiclePage() {
     <div className="space-y-5">
       <PageHeader
         title="Register Vehicle"
-        description="Choose a standard fleet template or enter custom specifications."
+        description="Choose a standard fleet template or select custom brand and model options."
         actions={
           <Link
             href="/fleet/vehicles"
@@ -198,7 +247,7 @@ export default function NewVehiclePage() {
                 className="font-mono uppercase"
               />
             </Field>
-            <Field label="Fleet Name" hint="Select a suggestion or type a custom name">
+            <Field label="Fleet Name" hint="Keep suggested name or customize">
               <Input
                 required
                 list="fleet-name-options"
@@ -238,34 +287,54 @@ export default function NewVehiclePage() {
               </Select>
             </Field>
 
-            <Field label="Make / Brand">
-              <Input
-                required
-                list="vehicle-make-options"
-                value={make}
-                onChange={(e) => setMake(e.target.value)}
-                placeholder="Isuzu"
-              />
-              <datalist id="vehicle-make-options">
-                {MAKE_SUGGESTIONS.map((item) => (
-                  <option key={item} value={item} />
-                ))}
-              </datalist>
-            </Field>
-            <Field label="Model">
-              <Input
-                required
-                list="vehicle-model-options"
-                value={model}
-                onChange={(e) => setModel(e.target.value)}
-                placeholder="NPR 71"
-              />
-              <datalist id="vehicle-model-options">
-                {MODEL_SUGGESTIONS.map((item) => (
-                  <option key={item} value={item} />
-                ))}
-              </datalist>
-            </Field>
+            <div className="space-y-2">
+              <Field label="Make / Brand">
+                <Select
+                  value={selectedMake}
+                  onChange={(e) => handleMakeChange(e.target.value)}
+                >
+                  {BRAND_NAMES.map((brand) => (
+                    <option key={brand} value={brand}>
+                      {brand}
+                    </option>
+                  ))}
+                  <option value={OTHER_VALUE}>Other (Enter custom)</option>
+                </Select>
+              </Field>
+              {selectedMake === OTHER_VALUE && (
+                <Input
+                  required
+                  value={customMake}
+                  onChange={(e) => setCustomMake(e.target.value)}
+                  placeholder="Enter brand name"
+                />
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Field label="Model">
+                <Select
+                  value={selectedMake === OTHER_VALUE ? OTHER_VALUE : selectedModel}
+                  onChange={(e) => setSelectedModel(e.target.value)}
+                  disabled={selectedMake === OTHER_VALUE}
+                >
+                  {availableModels.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                  <option value={OTHER_VALUE}>Other (Enter custom)</option>
+                </Select>
+              </Field>
+              {(selectedMake === OTHER_VALUE || selectedModel === OTHER_VALUE) && (
+                <Input
+                  required
+                  value={customModel}
+                  onChange={(e) => setCustomModel(e.target.value)}
+                  placeholder="Enter model name"
+                />
+              )}
+            </div>
 
             <Field label="Max Payload (kg)">
               <Input
@@ -332,7 +401,7 @@ export default function NewVehiclePage() {
               <div className="flex justify-between py-2.5">
                 <dt className="text-muted">Make &amp; Model</dt>
                 <dd className="font-medium text-orbit-navy">
-                  {make || model ? `${make} ${model}`.trim() : '—'}
+                  {resolvedMake || resolvedModel ? `${resolvedMake} ${resolvedModel}`.trim() : '—'}
                 </dd>
               </div>
               <div className="flex justify-between py-2.5">
