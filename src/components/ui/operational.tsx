@@ -21,11 +21,9 @@ export function EligibilityChecklist({
   return (
     <ul className="space-y-1">
       {blockReasons.map((reason) => (
-        <li key={reason.code} className="flex items-start gap-1.5 text-xs text-status-danger">
+        <li key={reason.code} className="flex items-start gap-1.5 text-[11px] leading-snug text-status-danger">
           <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>
-            <strong className="font-mono">{reason.code}:</strong> {reason.message}
-          </span>
+          <span>{reason.message}</span>
         </li>
       ))}
     </ul>
